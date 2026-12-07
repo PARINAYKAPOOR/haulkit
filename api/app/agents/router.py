@@ -5,8 +5,7 @@ import traceback
 
 from sqlalchemy.orm import Session
 
-from .. import llm
-from ..config import settings
+from .. import llm, storage
 from ..db import SessionLocal
 from ..models import Message, User
 from ..transcribe import transcribe
@@ -18,19 +17,25 @@ log = logging.getLogger("haulkit.router")
 def process_message(message_id: str) -> None:
     db: Session = SessionLocal()
     try:
-        msg = db.get(Message, message_id)
-        if not msg:
-            return
-        msg.status = "processing"
+        # Claim the message atomically so a double enqueue (retry, restart) never processes it twice.
+        claimed = (
+            db.query(Message)
+            .filter(Message.id == message_id, Message.status == "queued")
+            .update({Message.status: "processing"}, synchronize_session=False)
+        )
         db.commit()
+        if not claimed:
+            log.info("message %s already taken or done; skipping", message_id)
+            return
+        msg = db.get(Message, message_id)
 
         media: bytes | None = None
         mime = msg.media_mime
         if msg.type == "audio" and msg.media_path and not msg.transcript:
-            msg.transcript = transcribe(settings.upload_dir / msg.media_path)
+            msg.transcript = transcribe(storage.get(msg.media_path), msg.media_path)
             db.commit()
         elif msg.media_path and msg.type in ("image", "doc"):
-            media = (settings.upload_dir / msg.media_path).read_bytes()
+            media = storage.get(msg.media_path)
 
         user = db.get(User, msg.user_id)
         text = msg.transcript or msg.raw_text

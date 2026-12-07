@@ -1,15 +1,13 @@
 """Voice notes -> text with Whisper (handles mixed Punjabi/Hindi/English)."""
 
 import logging
-from pathlib import Path
-
 from .config import settings
 from .llm import AINotConfigured, mock_enabled
 
 log = logging.getLogger("haulkit.transcribe")
 
 
-def transcribe(path: Path) -> str:
+def transcribe(data: bytes, filename: str) -> str:
     if mock_enabled():
         return "Paid 380 for tires in Saskatoon"
     if not settings.openai_api_key:
@@ -18,6 +16,6 @@ def transcribe(path: Path) -> str:
     from openai import OpenAI
 
     client = OpenAI(api_key=settings.openai_api_key)
-    with path.open("rb") as f:
-        result = client.audio.transcriptions.create(model="whisper-1", file=f)
+    name = filename.rsplit("/", 1)[-1] or "voice.webm"
+    result = client.audio.transcriptions.create(model="whisper-1", file=(name, data))
     return result.text

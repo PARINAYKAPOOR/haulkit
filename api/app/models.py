@@ -49,6 +49,7 @@ class OtpCode(Base, TimestampMixin):
     code: Mapped[str] = mapped_column(String(6))
     expires_at: Mapped[datetime] = mapped_column(DateTime)
     used: Mapped[bool] = mapped_column(Boolean, default=False)
+    attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
 
 class Truck(Base, TimestampMixin):

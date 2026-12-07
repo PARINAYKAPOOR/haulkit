@@ -3,10 +3,11 @@
 from datetime import date
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from .. import storage
 from ..agents import compliance
 from ..auth import company_user, read_file_link
 from ..config import settings
@@ -118,9 +119,15 @@ def fix(message_id: str, body: FixIn, user: User = Depends(company_user), db: Se
 
 @router.get("/files/{token}")
 def get_file(token: str):
-    rel = read_file_link(token)
-    path = (settings.upload_dir / rel).resolve()
-    if settings.upload_dir.resolve() not in path.parents or not path.exists():
+    key = read_file_link(token)
+    if settings.storage_backend == "s3":
+        # Hand the browser a short-lived link straight to the private bucket.
+        return RedirectResponse(storage.presigned_url(key), status_code=307, headers={"Cache-Control": "private, max-age=240"})
+    try:
+        path = storage.local_file(key)
+    except storage.StorageError:
+        path = None
+    if not path:
         raise HTTPException(404, "Not found")
     return FileResponse(path, headers={"Cache-Control": "private, max-age=300"})
 

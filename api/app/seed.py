@@ -11,13 +11,24 @@ Logins (dev OTP 000000 works for all):
 
 from datetime import date, timedelta
 
+from .config import settings
 from .db import Base, SessionLocal, engine
 from .models import Company, Document, Expense, FuelPurchase, Reminder, Trip, TripJurisdictionKm, Truck, User
 
 
 def run():
+    if settings.is_prod:
+        raise SystemExit("Refusing to seed demo data in production (it wipes every table).")
     Base.metadata.drop_all(engine)
+    with engine.begin() as c:
+        c.exec_driver_sql("DROP TABLE IF EXISTS alembic_version")
     Base.metadata.create_all(engine)
+    # The tables now match the latest models: record that, so migrations start from here.
+    from alembic import command
+
+    from .migrate import _config
+
+    command.stamp(_config(), "head")
     db = SessionLocal()
     today = date.today()
 

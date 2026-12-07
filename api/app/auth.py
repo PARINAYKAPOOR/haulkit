@@ -1,5 +1,7 @@
-import random
+import hmac
+import logging
 import re
+import secrets
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -13,6 +15,7 @@ from .models import OtpCode, User
 from .notify import send_sms
 
 bearer = HTTPBearer(auto_error=False)
+log = logging.getLogger("haulkit.auth")
 
 
 def normalize_phone(raw: str) -> str:
@@ -25,16 +28,29 @@ def normalize_phone(raw: str) -> str:
 
 
 def issue_otp(db: Session, phone: str) -> None:
-    code = f"{random.SystemRandom().randint(0, 999999):06d}"
+    recent = (
+        db.query(OtpCode)
+        .filter(OtpCode.phone == phone, OtpCode.created_at >= datetime.utcnow() - timedelta(hours=1))
+        .count()
+    )
+    if recent >= settings.otp_max_per_hour:
+        raise HTTPException(429, "Too many codes requested. Wait a while and try again.")
+    # A new code replaces any older one still waiting.
+    db.query(OtpCode).filter(OtpCode.phone == phone, OtpCode.used.is_(False)).update({OtpCode.used: True})
+    code = f"{secrets.randbelow(1_000_000):06d}"
     db.add(OtpCode(phone=phone, code=code, expires_at=datetime.utcnow() + timedelta(minutes=10)))
     db.commit()
-    send_sms(phone, f"Your Haulkit code is {code}. It expires in 10 minutes.")
-    if settings.env == "dev":
+    try:
+        send_sms(phone, f"Your Haulkit code is {code}. It expires in 10 minutes.")
+    except Exception:  # noqa: BLE001
+        log.exception("login code SMS failed")
+        raise HTTPException(502, "We could not send the text. Check the number and try again.")
+    if not settings.is_prod:
         print(f"[dev] OTP for {phone}: {code}  (000000 also works in dev)")
 
 
 def check_otp(db: Session, phone: str, code: str) -> bool:
-    if settings.env == "dev" and settings.dev_otp_bypass and code == "000000":
+    if not settings.is_prod and settings.dev_otp_bypass and code == "000000":
         return True
     row = (
         db.query(OtpCode)
@@ -42,7 +58,13 @@ def check_otp(db: Session, phone: str, code: str) -> bool:
         .order_by(OtpCode.id.desc())
         .first()
     )
-    if not row or row.code != code:
+    if not row:
+        return False
+    if not hmac.compare_digest(row.code, code):
+        row.attempts = (row.attempts or 0) + 1
+        if row.attempts >= settings.otp_max_attempts:
+            row.used = True  # too many guesses: this code is dead, ask for a new one
+        db.commit()
         return False
     row.used = True
     db.commit()

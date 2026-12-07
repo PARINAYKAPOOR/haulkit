@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from . import storage
 from .config import settings
 from .jobs import enqueue_message
 from .models import Message, Truck, User
@@ -70,11 +71,9 @@ def new_item(
             raise HTTPException(415, "File contents do not match its type")
         ext = mimetypes.guess_extension(mime) or ".bin"
         rel = Path(user.company_id) / f"{uuid.uuid4().hex}{ext}"
-        dest = settings.upload_dir / rel
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(data)
+        storage.put(rel.as_posix(), data, mime)
         msg.type = ALLOWED[mime]
-        msg.media_path = str(rel)
+        msg.media_path = rel.as_posix()
         msg.media_mime = mime
 
     db.add(msg)

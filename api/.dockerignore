@@ -1,0 +1,10 @@
+.venv
+.env
+.env.*
+*.db
+*.db-journal
+uploads
+samples
+scripts
+__pycache__
+*.pyc
