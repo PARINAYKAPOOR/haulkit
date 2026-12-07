@@ -1,0 +1,34 @@
+# Python
+api/.venv/
+__pycache__/
+*.pyc
+api/haulkit.db
+api/uploads/
+api/.env
+
+# Node
+web/node_modules/
+web/.next/
+web/.env.local
+web/out/
+
+.DS_Store
+
+# Secrets: any env file except the example
+.env
+.env.*
+!.env.example
+*.pem
+
+# Local databases and build leftovers
+*.db
+*.db-journal
+*.sqlite3
+*.tsbuildinfo
+*.log
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Real receipt photos used for testing (sensitive)
+api/samples/

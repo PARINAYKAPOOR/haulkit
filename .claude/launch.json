@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "/Users/parinaykapoor/Desktop/Haulkit/api/.venv/bin/uvicorn",
+      "runtimeArgs": ["app.main:app", "--reload", "--port", "8000", "--app-dir", "/Users/parinaykapoor/Desktop/Haulkit/api", "--reload-dir", "/Users/parinaykapoor/Desktop/Haulkit/api/app"],
+      "port": 8000
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "/Users/parinaykapoor/Desktop/Haulkit/web", "run", "dev"],
+      "port": 3000
+    }
+  ]
+}
