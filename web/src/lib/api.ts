@@ -82,7 +82,7 @@ export interface Message {
   transcript: string | null; result: Extraction | null; media_url: string | null; media_mime: string | null; created_at: string;
   answer_document?: Doc | null; company_name?: string; expense?: Expense | null; trip?: Trip | null; document?: Doc | null; error?: string | null;
 }
-export interface Expense { id: string; truck_id: string | null; date: string | null; vendor: string | null; category: string; amount: number; gst: number | null; province: string | null; status: string; review_reason: string | null; confidence: number | null; litres: number | null; message_id: string | null }
+export interface Expense { id: string; truck_id: string | null; date: string | null; vendor: string | null; category: string; amount: number; gst: number | null; province: string | null; status: string; review_reason: string | null; confidence: number | null; litres: number | null; message_id: string | null; media_url?: string | null; media_mime?: string | null; source?: string; created_at?: string | null }
 export interface Trip { id: string; truck_id: string | null; date: string | null; route_text: string | null; status: string; legs: { jurisdiction: string; km: number }[]; total_km: number }
 export interface Doc { id: string; truck_id: string | null; doc_type: string; title: string | null; issue_date: string | null; expiry_date: string | null; confirmed: boolean; file_url: string | null; file_mime: string | null }
 export interface ReminderT { id: string; document_id: string; due_date: string; doc_type: string; truck_id: string | null; title: string | null }

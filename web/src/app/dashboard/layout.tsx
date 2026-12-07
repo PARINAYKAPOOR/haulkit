@@ -29,7 +29,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return <div className="flex min-h-screen items-center justify-center text-cobalt-600"><Spinner className="h-8 w-8" /></div>;
 
   return (
-    <div className="min-h-screen bg-cream md:flex">
+    <div className="theme-dark min-h-screen bg-[#0F1115] text-white md:flex">
       {/* Sidebar (desktop) */}
       <aside className="sticky top-0 hidden h-screen w-64 flex-none flex-col bg-ink-night px-4 py-6 text-white md:flex">
         <Logo className="px-2" light />

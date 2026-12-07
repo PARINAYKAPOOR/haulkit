@@ -36,7 +36,12 @@ def expense_out(e: Expense) -> dict:
     return {"id": e.id, "truck_id": e.truck_id, "message_id": e.message_id, "date": iso(e.date), "vendor": e.vendor,
             "category": e.category, "amount": e.amount, "gst": e.gst, "province": e.province,
             "payment_method": e.payment_method, "confidence": e.confidence, "status": e.status,
-            "review_reason": e.review_reason, "litres": e.fuel.litres if e.fuel else None}
+            "review_reason": e.review_reason, "litres": e.fuel.litres if e.fuel else None,
+            # The photo the driver snapped, so the owner can see the receipt itself
+            "media_url": file_url(e.message.media_path) if e.message else None,
+            "media_mime": e.message.media_mime if e.message else None,
+            "source": e.message.type if e.message else "manual",
+            "created_at": iso(e.created_at)}
 
 
 def trip_out(t: Trip) -> dict:

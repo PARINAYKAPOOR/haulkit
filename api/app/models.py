@@ -104,6 +104,7 @@ class Expense(Base, TimestampMixin):
 
     truck: Mapped["Truck | None"] = relationship()
     fuel: Mapped["FuelPurchase | None"] = relationship(back_populates="expense", uselist=False)
+    message: Mapped["Message | None"] = relationship()
 
 
 class FuelPurchase(Base, TimestampMixin):

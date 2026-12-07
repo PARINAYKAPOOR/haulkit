@@ -178,3 +178,70 @@ input[type="range"].range::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ───────── Dark product theme (driver app + owner dashboard) ─────────
+ * Wrap a screen in .theme-dark and the shared building blocks (card, input, chips,
+ * ink text colours) switch to the dark palette used on the marketing site.
+ */
+.theme-dark {
+  color-scheme: dark;
+  background-color: #0f1115;
+  color: #fff;
+}
+.theme-dark .card { background-color: #15171c; border-color: rgb(255 255 255 / 0.08); }
+.theme-dark .input {
+  background-color: #1c1f26;
+  border-color: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+.theme-dark .input::placeholder { color: rgb(255 255 255 / 0.35); }
+.theme-dark .input:focus { border-color: #2d63ff; --tw-ring-color: rgb(45 99 255 / 0.25); }
+.theme-dark .btn-ghost { background-color: rgb(255 255 255 / 0.05); border-color: rgb(255 255 255 / 0.14); color: #fff; }
+.theme-dark .btn-ghost:hover { background-color: rgb(255 255 255 / 0.1); }
+.theme-dark .label { color: rgb(255 255 255 / 0.6); }
+.theme-dark .text-ink { color: #fff; }
+/* Dark text stays dark on light fills (white pills, hi-vis buttons) */
+.theme-dark .bg-white.text-ink, .theme-dark .bg-hivis.text-ink { color: #0f1115; }
+.theme-dark .text-ink-soft { color: rgb(255 255 255 / 0.65); }
+.theme-dark .text-ink-faint { color: rgb(255 255 255 / 0.42); }
+.theme-dark .bg-mist { background-color: rgb(255 255 255 / 0.05); }
+.theme-dark .bg-cream { background-color: #0f1115; }
+.theme-dark .border-line { border-color: rgb(255 255 255 / 0.08); }
+.theme-dark .divide-line > :not([hidden]) ~ :not([hidden]) { border-color: rgb(255 255 255 / 0.08); }
+/* status chips */
+.theme-dark .bg-emerald-50 { background-color: rgb(52 211 153 / 0.14); }
+.theme-dark .text-emerald-700, .theme-dark .text-emerald-800 { color: #6ee7b7; }
+.theme-dark .bg-amber-50 { background-color: rgb(251 191 36 / 0.14); }
+.theme-dark .text-amber-700, .theme-dark .text-amber-800 { color: #fcd34d; }
+.theme-dark .bg-orange-50 { background-color: rgb(251 146 60 / 0.15); }
+.theme-dark .text-orange-700, .theme-dark .text-orange-800 { color: #fdba74; }
+.theme-dark .bg-cobalt-50 { background-color: rgb(45 99 255 / 0.18); }
+.theme-dark .text-cobalt-700 { color: #b3c8ff; }
+.theme-dark .bg-zinc-100 { background-color: rgb(255 255 255 / 0.08); }
+.theme-dark .text-zinc-500, .theme-dark .text-zinc-600 { color: rgb(255 255 255 / 0.55); }
+.theme-dark .bg-red-50 { background-color: rgb(248 113 113 / 0.14); }
+.theme-dark .text-red-700 { color: #fca5a5; }
+
+/* Viewfinder corners for the snap screen */
+.viewfinder::before, .viewfinder::after {
+  content: "";
+  position: absolute;
+  inset: 18px;
+  border-radius: 18px;
+  pointer-events: none;
+  background:
+    linear-gradient(#efe33a, #efe33a) top left / 34px 3px no-repeat,
+    linear-gradient(#efe33a, #efe33a) top left / 3px 34px no-repeat,
+    linear-gradient(#efe33a, #efe33a) top right / 34px 3px no-repeat,
+    linear-gradient(#efe33a, #efe33a) top right / 3px 34px no-repeat,
+    linear-gradient(#efe33a, #efe33a) bottom left / 34px 3px no-repeat,
+    linear-gradient(#efe33a, #efe33a) bottom left / 3px 34px no-repeat,
+    linear-gradient(#efe33a, #efe33a) bottom right / 34px 3px no-repeat,
+    linear-gradient(#efe33a, #efe33a) bottom right / 3px 34px no-repeat;
+}
+.viewfinder::after { display: none; }
+@keyframes scanline {
+  0%, 100% { top: 12%; }
+  50% { top: 84%; }
+}
+.scanline { position: absolute; left: 8%; right: 8%; height: 3px; border-radius: 3px; background: #efe33a; box-shadow: 0 0 18px #efe33a; animation: scanline 2.2s ease-in-out infinite; }

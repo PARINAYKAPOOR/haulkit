@@ -19,48 +19,55 @@ export default function DriverLayout({ children }: { children: React.ReactNode }
   }, [loading, me, router]);
 
   if (loading || !me?.company)
-    return <div className="flex min-h-screen items-center justify-center text-cobalt-600"><Spinner className="h-8 w-8" /></div>;
+    return <div className="theme-dark flex min-h-screen items-center justify-center text-hivis"><Spinner className="h-8 w-8" /></div>;
 
   const tabs = [
     { href: "/app", label: t(lang, "capture"), icon: Icon.Camera },
-    { href: "/app/documents", label: t(lang, "documents"), icon: Icon.Doc },
-    { href: "/app/history", label: t(lang, "history"), icon: Icon.Clock },
+    { href: "/app/history", label: t(lang, "receipts"), icon: Icon.Receipt },
+    { href: "/app/documents", label: t(lang, "papers"), icon: Icon.Doc },
   ];
 
   return (
-    <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col bg-cream">
-      <header className="flex items-center justify-between px-4 pb-2 pt-4">
-        <Logo />
-        <div className="flex items-center gap-2">
-          <select
-            aria-label="Language"
-            value={lang}
-            onChange={(e) => setLang(e.target.value as any)}
-            className="rounded-full border border-line bg-white px-3 py-1.5 text-sm font-semibold"
-          >
-            {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-          </select>
-          {me.user.role === "owner" ? (
-            <Link href="/dashboard" className="rounded-full bg-ink px-3 py-1.5 text-sm font-semibold text-white">{t(lang, "openDashboard")}</Link>
-          ) : (
-            <button onClick={signOut} className="rounded-full px-2 py-1.5 text-sm font-semibold text-ink-soft">{t(lang, "logout")}</button>
-          )}
-        </div>
-      </header>
-      <main className="flex-1 px-4 pb-28">{children}</main>
-      <nav className="pb-safe fixed inset-x-0 bottom-3 z-20 mx-auto max-w-md px-3">
-        <div className="grid grid-cols-3 gap-1 rounded-2xl bg-ink-night p-1.5 shadow-float">
-          {tabs.map(({ href, label, icon: I }) => {
-            const active = path === href;
-            return (
-              <Link key={href} href={href} className={`flex flex-col items-center gap-1 rounded-xl py-2 text-xs font-semibold transition ${active ? "bg-hivis text-ink" : "text-white/60 hover:text-white"}`}>
-                <I className="h-6 w-6" />
-                {label}
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
+    <div className="theme-dark min-h-[100dvh]">
+      <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-[#0f1115]/85 px-4 pb-3 pt-4 backdrop-blur-md">
+          <Logo light />
+          <div className="flex items-center gap-2">
+            <label className="relative">
+              <span className="sr-only">Language</span>
+              <select
+                value={lang}
+                onChange={(e) => setLang(e.target.value as typeof lang)}
+                className="appearance-none rounded-full border border-white/15 bg-white/5 py-1.5 pl-3 pr-7 text-sm font-semibold text-white outline-none focus:border-white/40"
+              >
+                {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+              </select>
+              <svg viewBox="0 0 24 24" className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 fill-none stroke-white/60" strokeWidth="2.5"><path d="M6 9l6 6 6-6" /></svg>
+            </label>
+            {me.user.role === "owner" ? (
+              <Link href="/dashboard" className="rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-ink">{t(lang, "openDashboard")}</Link>
+            ) : (
+              <button onClick={signOut} className="rounded-full px-2 py-1.5 text-sm font-semibold text-white/55">{t(lang, "logout")}</button>
+            )}
+          </div>
+        </header>
+
+        <main className="flex-1 px-4 pb-32">{children}</main>
+
+        <nav className="pb-safe fixed inset-x-0 bottom-3 z-30 mx-auto max-w-md px-3">
+          <div className="grid grid-cols-3 gap-1 rounded-[1.4rem] border border-white/10 bg-[#1c1f26]/95 p-1.5 shadow-float backdrop-blur-md">
+            {tabs.map(({ href, label, icon: I }) => {
+              const active = path === href;
+              return (
+                <Link key={href} href={href} className={`flex flex-col items-center gap-1 rounded-2xl py-2.5 text-xs font-bold transition ${active ? "bg-hivis text-ink" : "text-white/55 hover:text-white"}`}>
+                  <I className="h-6 w-6" />
+                  {label}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
     </div>
   );
 }

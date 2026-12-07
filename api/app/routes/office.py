@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from ..agents import ifta
 from ..auth import company_user, owner_user
@@ -80,6 +80,7 @@ def list_expenses(month: str | None = None, truck_id: str | None = None, status:
         q = q.filter(Expense.truck_id == truck_id)
     if status:
         q = q.filter(Expense.status == status)
+    q = q.options(selectinload(Expense.message), selectinload(Expense.fuel))
     return [expense_out(e) for e in q.order_by(Expense.date.desc().nullslast(), Expense.created_at.desc()).limit(500)]
 
 
