@@ -206,7 +206,7 @@ export default function Capture() {
           <button
             onClick={() => camRef.current?.click()}
             aria-label={t(lang, "snap")}
-            className="viewfinder relative flex h-[340px] w-full flex-col items-center justify-center bg-[radial-gradient(ellipse_at_50%_40%,rgba(45,99,255,0.22),transparent_65%)] transition active:scale-[0.99]"
+            className="viewfinder relative flex h-[min(340px,36svh)] min-h-[240px] w-full flex-col items-center justify-center bg-[radial-gradient(ellipse_at_50%_40%,rgba(45,99,255,0.22),transparent_65%)] transition active:scale-[0.99]"
           >
             <span className="relative flex h-24 w-24 items-center justify-center rounded-full bg-hivis text-ink shadow-[0_0_0_10px_rgba(239,227,58,0.12)]">
               <Icon.Camera className="h-11 w-11" />
@@ -217,7 +217,7 @@ export default function Capture() {
         )}
 
         {busy && (
-          <div className="relative h-[340px]">
+          <div className="relative h-[min(340px,36svh)] min-h-[240px]">
             {preview ? (
               <img src={preview} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
             ) : (
@@ -281,7 +281,7 @@ export default function Capture() {
         <>
           <p className="mt-6 text-xs font-bold uppercase tracking-wider text-white/40">{t(lang, "orSend")}</p>
           <div className="mt-2.5 grid grid-cols-3 gap-2.5">
-            <SendTile active={recording} onClick={toggleRecord} icon={Icon.Mic} label={recording ? t(lang, "send") : t(lang, "voice")} />
+            <SendTile active={recording} live onClick={toggleRecord} icon={Icon.Mic} label={recording ? t(lang, "send") : t(lang, "voice")} />
             <SendTile active={typing} onClick={() => setTyping((v) => !v)} icon={Icon.Keyboard} label={t(lang, "type")} />
             <SendTile onClick={() => fileRef.current?.click()} icon={Icon.Upload} label={t(lang, "upload")} />
           </div>
@@ -313,10 +313,10 @@ export default function Capture() {
   );
 }
 
-function SendTile({ icon: I, label, onClick, active = false }: { icon: (p: { className?: string }) => JSX.Element; label: string; onClick: () => void; active?: boolean }) {
+function SendTile({ icon: I, label, onClick, active = false, live = false }: { icon: (p: { className?: string }) => JSX.Element; label: string; onClick: () => void; active?: boolean; live?: boolean }) {
   return (
     <button onClick={onClick} className={`flex flex-col items-center gap-2 rounded-2xl border px-2 py-4 text-[13px] font-semibold transition active:scale-[0.97] ${active ? "border-hivis/60 bg-hivis/10 text-white" : "border-white/10 bg-white/[0.04] text-white/80"}`}>
-      <span className={`relative flex h-11 w-11 items-center justify-center rounded-full ${active ? "pulse-ring bg-red-500 text-white" : "bg-white/[0.07]"}`}>
+      <span className={`relative flex h-11 w-11 items-center justify-center rounded-full ${active ? (live ? "pulse-ring bg-red-500 text-white" : "bg-hivis text-[#0B0D17]") : "bg-white/[0.07]"}`}>
         <I className="relative h-5 w-5" />
       </span>
       {label}

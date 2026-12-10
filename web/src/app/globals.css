@@ -35,7 +35,9 @@ h3 {
     @apply btn bg-cobalt-600 text-white hover:bg-cobalt-700;
   }
   .btn-hivis {
-    @apply btn bg-hivis text-ink hover:bg-hivis-deep;
+    /* Not `text-ink`: @apply would also copy `.theme-dark .text-ink { color: #fff }` and make it white-on-yellow. */
+    @apply btn bg-hivis hover:bg-hivis-deep;
+    color: theme("colors.ink.DEFAULT");
   }
   .btn-ghost {
     @apply btn border border-line bg-white text-ink hover:border-ink/30;
@@ -213,6 +215,10 @@ input[type="range"].range::-moz-range-thumb {
 .theme-dark .text-emerald-700, .theme-dark .text-emerald-800 { color: #6ee7b7; }
 .theme-dark .bg-amber-50 { background-color: rgb(251 191 36 / 0.14); }
 .theme-dark .text-amber-700, .theme-dark .text-amber-800 { color: #fcd34d; }
+.theme-dark .text-amber-900 { color: #fde68a; }
+.theme-dark .border-amber-200 { border-color: rgb(251 191 36 / 0.35); }
+.theme-dark .border-cobalt-200 { border-color: rgb(45 99 255 / 0.4); }
+.theme-dark .text-cobalt-900 { color: #d9e4ff; }
 .theme-dark .bg-orange-50 { background-color: rgb(251 146 60 / 0.15); }
 .theme-dark .text-orange-700, .theme-dark .text-orange-800 { color: #fdba74; }
 .theme-dark .bg-cobalt-50 { background-color: rgb(45 99 255 / 0.18); }

@@ -8,3 +8,4 @@ samples
 scripts
 __pycache__
 *.pyc
+eval

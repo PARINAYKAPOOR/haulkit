@@ -111,7 +111,7 @@ export function OwnerHeroCard() {
             <span className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg ${last.review ? "bg-white text-ink" : "bg-hivis text-ink"}`}>{last.review ? <Icon.Bell className="h-4 w-4" /> : <Icon.Receipt className="h-4 w-4" />}</span>
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{last.cat} · {last.vendor}</p>
-              <p className="text-white/45">{TRUCKS[last.truck].driver} · {TRUCKS[last.truck].name}{last.review ? " · needs your OK" : " · just now"}</p>
+              <p className="text-white/45">{TRUCKS[last.truck].driver} · {TRUCKS[last.truck].name}{last.review ? " · being checked" : " · just now"}</p>
             </div>
             <span className="font-bold tabular-nums">{money(last.amount)}</span>
           </div>
@@ -184,7 +184,7 @@ export function DashboardLive() {
             {[
               { l: "Spend this month", v: money(spend, false) },
               { l: "Cost per km", v: money(perKm) },
-              { l: "Needs your OK", v: String(s.review), hot: true },
+              { l: "Being checked", v: String(s.review), hot: true },
             ].map((k) => (
               <div key={k.l} className="rounded-xl bg-night-3 p-3">
                 <p className="text-[11px] leading-tight text-white/50 sm:text-xs">{k.l}</p>

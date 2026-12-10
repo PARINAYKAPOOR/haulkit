@@ -72,7 +72,7 @@ export function useSession() {
 
 export function homeFor(me: Me | null): string {
   if (!me) return "/login";
-  if (me.user.role === "reviewer" || me.user.role === "superadmin") return "/review";
+  if (me.user.role === "reviewer") return "/review";
   if (!me.company) return "/setup";
   return me.user.role === "driver" ? "/app" : "/dashboard";
 }

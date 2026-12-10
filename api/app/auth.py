@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from .config import settings
 from .db import get_db
 from .models import OtpCode, User
-from .notify import send_sms
+from .notify import login_code_email, send_email, send_sms, sms_enabled
 
 bearer = HTTPBearer(auto_error=False)
 log = logging.getLogger("haulkit.auth")
@@ -27,34 +27,59 @@ def normalize_phone(raw: str) -> str:
     return "+" + digits
 
 
-def issue_otp(db: Session, phone: str) -> None:
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def normalize_email(raw: str) -> str:
+    email = (raw or "").strip().lower()
+    if len(email) > 254 or not EMAIL_RE.match(email):
+        raise HTTPException(400, "Enter a valid email address")
+    return email
+
+
+def normalize_contact(email: str | None, phone: str | None) -> tuple[str, str]:
+    """Returns ("email" | "phone", normalized value)."""
+    if email:
+        return "email", normalize_email(email)
+    if phone:
+        return "phone", normalize_phone(phone)
+    raise HTTPException(400, "Enter your email address")
+
+
+def issue_otp(db: Session, kind: str, target: str) -> None:
+    if kind == "phone" and settings.is_prod and not sms_enabled():
+        raise HTTPException(400, "Text sign-in is coming soon. Use your email address for now.")
     recent = (
         db.query(OtpCode)
-        .filter(OtpCode.phone == phone, OtpCode.created_at >= datetime.utcnow() - timedelta(hours=1))
+        .filter(OtpCode.target == target, OtpCode.created_at >= datetime.utcnow() - timedelta(hours=1))
         .count()
     )
     if recent >= settings.otp_max_per_hour:
         raise HTTPException(429, "Too many codes requested. Wait a while and try again.")
     # A new code replaces any older one still waiting.
-    db.query(OtpCode).filter(OtpCode.phone == phone, OtpCode.used.is_(False)).update({OtpCode.used: True})
+    db.query(OtpCode).filter(OtpCode.target == target, OtpCode.used.is_(False)).update({OtpCode.used: True})
     code = f"{secrets.randbelow(1_000_000):06d}"
-    db.add(OtpCode(phone=phone, code=code, expires_at=datetime.utcnow() + timedelta(minutes=10)))
+    db.add(OtpCode(target=target, code=code, expires_at=datetime.utcnow() + timedelta(minutes=10)))
     db.commit()
     try:
-        send_sms(phone, f"Your Haulkit code is {code}. It expires in 10 minutes.")
+        if kind == "email":
+            send_email(target, *login_code_email(code))
+        else:
+            send_sms(target, f"Your Haulkit code is {code}. It expires in 10 minutes.")
     except Exception:  # noqa: BLE001
-        log.exception("login code SMS failed")
-        raise HTTPException(502, "We could not send the text. Check the number and try again.")
+        log.exception("login code %s failed", kind)
+        what = "email" if kind == "email" else "text"
+        raise HTTPException(502, f"We could not send the {what}. Check it and try again.")
     if not settings.is_prod:
-        print(f"[dev] OTP for {phone}: {code}  (000000 also works in dev)")
+        print(f"[dev] code for {target}: {code}  (000000 also works in dev)")
 
 
-def check_otp(db: Session, phone: str, code: str) -> bool:
+def check_otp(db: Session, target: str, code: str) -> bool:
     if not settings.is_prod and settings.dev_otp_bypass and code == "000000":
         return True
     row = (
         db.query(OtpCode)
-        .filter(OtpCode.phone == phone, OtpCode.used.is_(False), OtpCode.expires_at > datetime.utcnow())
+        .filter(OtpCode.target == target, OtpCode.used.is_(False), OtpCode.expires_at > datetime.utcnow())
         .order_by(OtpCode.id.desc())
         .first()
     )
@@ -120,12 +145,12 @@ def company_user(user: User = Depends(current_user)) -> User:
 
 
 def owner_user(user: User = Depends(company_user)) -> User:
-    if user.role not in ("owner", "superadmin"):
+    if user.role != "owner":
         raise HTTPException(403, "Owner only")
     return user
 
 
 def staff_user(user: User = Depends(current_user)) -> User:
-    if user.role not in ("reviewer", "superadmin"):
+    if user.role != "reviewer":
         raise HTTPException(403, "Staff only")
     return user

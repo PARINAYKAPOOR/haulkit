@@ -33,9 +33,11 @@ class User(Base, TimestampMixin):
     __tablename__ = "users"
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=uid)
     company_id: Mapped[str | None] = mapped_column(ForeignKey("companies.id"), index=True)
-    phone: Mapped[str] = mapped_column(String(20), unique=True, index=True)
+    # Sign-in is by email or phone (at least one). Codes go by email until SMS is switched on.
+    phone: Mapped[str | None] = mapped_column(String(20), unique=True, index=True)
+    email: Mapped[str | None] = mapped_column(String(254), unique=True, index=True)
     name: Mapped[str | None] = mapped_column(String(120))
-    role: Mapped[str] = mapped_column(String(20), default="owner")  # owner / driver / reviewer / superadmin
+    role: Mapped[str] = mapped_column(String(20), default="owner")  # owner / driver / reviewer (Haulkit staff: checks and approves)
     language: Mapped[str] = mapped_column(String(5), default="en")
     default_truck_id: Mapped[str | None] = mapped_column(ForeignKey("trucks.id"))
 
@@ -45,7 +47,7 @@ class OtpCode(Base, TimestampMixin):
 
     __tablename__ = "otp_codes"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    phone: Mapped[str] = mapped_column(String(20), index=True)
+    target: Mapped[str] = mapped_column(String(254), index=True)  # the email address or phone number it was sent to
     code: Mapped[str] = mapped_column(String(6))
     expires_at: Mapped[datetime] = mapped_column(DateTime)
     used: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -101,7 +103,7 @@ class Expense(Base, TimestampMixin):
     confidence: Mapped[float | None] = mapped_column(Float)
     reviewed_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
     review_reason: Mapped[str | None] = mapped_column(String(200))
-    status: Mapped[str] = mapped_column(String(20), default="pending")  # pending / needs_review / approved / rejected
+    status: Mapped[str] = mapped_column(String(20), default="pending")  # draft (driver to confirm) / confirmed (with reviewer) / needs_review (flagged) / approved / rejected
 
     truck: Mapped["Truck | None"] = relationship()
     fuel: Mapped["FuelPurchase | None"] = relationship(back_populates="expense", uselist=False)
@@ -134,6 +136,7 @@ class Trip(Base, TimestampMixin):
     odo_end: Mapped[float | None] = mapped_column(Float)
     route_text: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(20), default="pending")
+    source: Mapped[str | None] = mapped_column(String(40), index=True)  # "eld:<file hash>" for imported mileage
 
     legs: Mapped[list["TripJurisdictionKm"]] = relationship(cascade="all, delete-orphan")
 

@@ -60,9 +60,9 @@ export async function download(path: string, filename: string) {
 export const fileUrl = (p?: string | null) => (p ? `${API_URL}${p}` : null);
 
 // ---------- types ----------
-export type Role = "owner" | "driver" | "reviewer" | "superadmin";
+export type Role = "owner" | "driver" | "reviewer"; // reviewer = Haulkit admin who checks and approves
 export type Lang = "en" | "pa" | "hi";
-export interface User { id: string; phone: string; name: string | null; role: Role; language: Lang; company_id: string | null; default_truck_id: string | null }
+export interface User { id: string; phone: string | null; email: string | null; name: string | null; role: Role; language: Lang; company_id: string | null; default_truck_id: string | null }
 export interface Company { id: string; legal_name: string; nsc_number: string | null; ifta_account: string | null; plan: string; language: Lang }
 export interface Truck { id: string; unit_no: string; plate: string | null; vin: string | null; irp_account: string | null }
 export interface Me { user: User; company: Company | null; trucks: Truck[] }
@@ -83,6 +83,14 @@ export interface Message {
   answer_document?: Doc | null; company_name?: string; expense?: Expense | null; trip?: Trip | null; document?: Doc | null; error?: string | null;
 }
 export interface Expense { id: string; truck_id: string | null; date: string | null; vendor: string | null; category: string; amount: number; gst: number | null; province: string | null; status: string; review_reason: string | null; confidence: number | null; litres: number | null; message_id: string | null; media_url?: string | null; media_mime?: string | null; source?: string; created_at?: string | null }
-export interface Trip { id: string; truck_id: string | null; date: string | null; route_text: string | null; status: string; legs: { jurisdiction: string; km: number }[]; total_km: number }
+export interface Trip { id: string; truck_id: string | null; date: string | null; route_text: string | null; status: string; source?: string | null; legs: { jurisdiction: string; km: number }[]; total_km: number }
 export interface Doc { id: string; truck_id: string | null; doc_type: string; title: string | null; issue_date: string | null; expiry_date: string | null; confirmed: boolean; file_url: string | null; file_mime: string | null }
 export interface ReminderT { id: string; document_id: string; due_date: string; doc_type: string; truck_id: string | null; title: string | null }
+
+/** "+17805550102" / "7805550102" → "+1 780 555 0102"; anything else is returned unchanged. */
+export function fmtPhone(p: string | null | undefined): string {
+  if (!p) return "";
+  const d = p.replace(/\D/g, "");
+  const ten = d.length === 11 && d.startsWith("1") ? d.slice(1) : d.length === 10 ? d : null;
+  return ten ? `+1 ${ten.slice(0, 3)} ${ten.slice(3, 6)} ${ten.slice(6)}` : p;
+}

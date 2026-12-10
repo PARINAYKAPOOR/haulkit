@@ -67,12 +67,12 @@ export default function Hero() {
           </Reveal>
           <Reveal delay={400}>
             <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Link href="/login" className="btn-hivis px-7 py-4 text-lg">Start your free month <span aria-hidden>↗</span></Link>
+              <Link href="/login" className="btn-hivis px-7 py-4 text-lg">Start for $6 <span aria-hidden>↗</span></Link>
               <a href="#demo" className="link-arrow text-lg text-white">See it in action <span aria-hidden>↓</span></a>
             </div>
           </Reveal>
           <Reveal delay={550}>
-            <p className="mt-7 text-sm text-white/55">First month free · No contract · Your data stays in Canada</p>
+            <p className="mt-7 text-sm text-white/55">First month $6 · No contract · Your data stays in Canada</p>
             <div className="mt-8 flex flex-wrap gap-2">
               {["ਪੰਜਾਬੀ", "हिन्दी", "English"].map((l) => (
                 <span key={l} className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-sm font-semibold text-white/80 backdrop-blur">{l}</span>

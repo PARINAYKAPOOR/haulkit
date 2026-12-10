@@ -32,3 +32,6 @@ web/out/
 
 # Real receipt photos used for testing (sensitive)
 api/samples/
+
+# Accuracy test output
+api/eval/last_run.json

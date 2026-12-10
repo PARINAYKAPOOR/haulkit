@@ -1,12 +1,11 @@
-"""Seed a demo company (2 trucks, owner + driver), a reviewer, and a second company to test isolation.
+"""Seed a demo company (2 trucks, owner + driver) and the Haulkit reviewer (admin).
 
     python -m app.seed
 
 Logins (dev OTP 000000 works for all):
   owner    +1 780 555 0101   Sandhu Transport Ltd.
   driver   +1 780 555 0102   (Truck 2)
-  reviewer +1 780 555 0199
-  other co +1 403 555 0201   Calgary Haul Inc. (must never see Sandhu data)
+  reviewer +1 780 555 0199   (Haulkit admin: checks and approves every company's receipts)
 """
 
 from datetime import date, timedelta
@@ -84,15 +83,6 @@ def run():
         db.flush()
         if doc.expiry_date:
             db.add(Reminder(company_id=c.id, document_id=doc.id, due_date=doc.expiry_date))
-
-    other = Company(legal_name="Calgary Haul Inc.", language="en")
-    db.add(other)
-    db.flush()
-    ot = Truck(company_id=other.id, unit_no="7")
-    db.add(ot)
-    db.flush()
-    db.add(User(company_id=other.id, phone="+14035550201", name="Other Owner", role="owner", default_truck_id=ot.id))
-    db.add(Expense(company_id=other.id, truck_id=ot.id, date=today, vendor="SECRET vendor", category="fuel", amount=999, status="confirmed"))
 
     db.commit()
     db.close()

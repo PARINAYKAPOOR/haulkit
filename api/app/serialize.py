@@ -11,7 +11,7 @@ def file_url(path: str | None) -> str | None:
 
 
 def user_out(u: User) -> dict:
-    return {"id": u.id, "phone": u.phone, "name": u.name, "role": u.role, "language": u.language,
+    return {"id": u.id, "phone": u.phone, "email": u.email, "name": u.name, "role": u.role, "language": u.language,
             "company_id": u.company_id, "default_truck_id": u.default_truck_id}
 
 
@@ -46,7 +46,7 @@ def expense_out(e: Expense) -> dict:
 
 def trip_out(t: Trip) -> dict:
     return {"id": t.id, "truck_id": t.truck_id, "date": iso(t.date), "odo_start": t.odo_start, "odo_end": t.odo_end,
-            "route_text": t.route_text, "status": t.status,
+            "route_text": t.route_text, "status": t.status, "source": t.source,
             "legs": [{"jurisdiction": l.jurisdiction, "km": l.km} for l in t.legs],
             "total_km": round(sum(l.km for l in t.legs), 1)}
 

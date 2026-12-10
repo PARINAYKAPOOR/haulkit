@@ -20,7 +20,9 @@ cp .env.example .env              # MOCK_AI=true: no API calls, canned answers
 cd web && npm install && npm run dev   # http://localhost:3000
 ```
 
-Dev logins (code `000000`): owner `780 555 0101`, driver `780 555 0102`, reviewer `780 555 0199`, other company `403 555 0201`.
+Dev logins (code `000000`): owner `780 555 0101`, driver `780 555 0102`, reviewer (Haulkit admin) `780 555 0199`.
+
+Three roles: **owner** (sees the books, fixes details), **driver** (sends receipts, trips and papers) and **reviewer** (Haulkit's admin: checks and approves every receipt; owners never approve).
 
 ## How an upload flows
 
@@ -32,12 +34,19 @@ WhatsApp (phase 2) is a webhook that calls the same `new_item()`.
 
 `MOCK_AI=false` in `api/.env` (now the default) uses Claude for real; sign in with `ant auth login` (or set `ANTHROPIC_API_KEY`). Try it on photos without the app: `.venv/bin/python scripts/try_extract.py samples/*.jpg`. Voice needs `OPENAI_API_KEY`; without it, voice notes go to review marked "AI not configured" (never a made-up transcript). SMS needs the Twilio keys (otherwise texts print to the console). Set `MOCK_AI=true` to demo with no API calls.
 
-## Before real customers
+## Quarterly and pre-launch chores
 
-- IFTA rates in `api/app/agents/ifta.py` are **sample placeholders**: load the official quarterly table.
-- Punjabi and Hindi strings in `web/src/lib/i18n.ts` are drafts: have a Punjabi-speaking driver check them.
-- Add Postgres row-level security as a second guard on company isolation.
-- Web push needs VAPID keys (the service worker already handles `push` events).
+- **IFTA rates, every quarter.** Once IFTA posts the next quarter (a few weeks before it starts), run
+  `cd api && .venv/bin/python scripts/load_ifta_rates.py 2027 1` and commit `api/app/data/ifta_rates/`.
+  Until a quarter's rates are loaded, its IFTA draft shows km and litres only, marked as a preview.
+- **AI accuracy test.** `scripts/make_eval_set.py` builds fake receipts and messages with known answers in `api/eval/`;
+  `scripts/eval_extract.py` scores the AI (one paid Claude call per case; `--mock` is free). Re-run it after changing the
+  prompt or model. Put real receipts in `api/samples/` (never committed) and try them with `scripts/try_extract.py`.
+- **ELD mileage.** Owners import their ELD's IFTA mileage CSV on the IFTA page (miles or km, any column names; re-imports are refused, and an import can be undone).
+- **Translations.** `python3 web/scripts/translations.py export` writes `docs/translations-review.csv` for a native speaker;
+  `... import docs/translations-review.csv` loads their fixes back.
+- **Real phones.** Run `docs/phone-test-checklist.md` on an iPhone and an Android once the site is on https.
+- Later: Postgres row-level security as a second guard on company isolation; web push needs VAPID keys.
 
 ## Production
 

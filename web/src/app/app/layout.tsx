@@ -15,7 +15,7 @@ export default function DriverLayout({ children }: { children: React.ReactNode }
   useEffect(() => {
     if (loading) return;
     if (!me) router.replace("/login");
-    else if (!me.company) router.replace(me.user.role === "reviewer" || me.user.role === "superadmin" ? "/review" : "/setup");
+    else if (!me.company) router.replace(me.user.role === "reviewer" ? "/review" : "/setup");
   }, [loading, me, router]);
 
   if (loading || !me?.company)

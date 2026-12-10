@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { Icon, Logo } from "@/components/ui";
+import { Logo } from "@/components/ui";
 import Nav from "@/components/landing/Nav";
 import Hero from "@/components/landing/Hero";
 import DemoVideo from "@/components/landing/DemoVideo";
@@ -9,6 +9,7 @@ import { PHOTOS, photo } from "@/components/landing/photos";
 import { Reveal } from "@/components/landing/motion";
 import { IftaLive, ReceiptsLive, RenewalsLive, VaultLive } from "@/components/landing/Live";
 import { DashboardLive } from "@/components/landing/OwnerLive";
+import Pricing from "@/components/landing/Pricing";
 
 /*
  * Dark-first and minimal, modelled on vkit's section rhythm:
@@ -16,16 +17,11 @@ import { DashboardLive } from "@/components/landing/OwnerLive";
  * -> a quiet detail row -> one solid button and one arrow link.
  */
 
-const plans = [
-  { name: "Owner-operator", price: 29, for: "1 to 5 trucks. Everything included, checked by a real person.", featured: true, items: ["Receipts by photo, voice or text", "Punjabi, Hindi and English", "Flagged receipts checked by a person", "Owner dashboard: cost by truck and per km", "Quarterly IFTA draft, checked by a person", "Document vault and renewal texts", "Accountant-ready export, any time"] },
-  { name: "Fleet", price: 25, for: "6 trucks and up. Same service, lower price per truck.", items: ["Everything in Owner-operator", "Free logins for every driver", "Fleet dashboard, every truck on one screen", "Priority support from a real person"] },
-];
-
 const faqs = [
   { q: "Is my data safe?", a: "Your documents are stored in Canada, encrypted, and only reachable through short-lived private links. Each company's data is walled off from every other company, and every staff action is logged. We never let AI providers train on your data." },
   { q: "Do you file my IFTA for me?", a: "We prepare everything: the draft return, the numbers by province and the gaps to fix. You approve it and file in TRACS, or hand it to your accountant. Nothing goes to government without your OK." },
   { q: "What if a receipt is read wrong?", a: "Every receipt is read back to you and you tap Yes or Fix. Anything unclear, over $1,000, from a new vendor, or a possible duplicate goes to a real person on our team before it's saved. Every IFTA draft is checked by a person too." },
-  { q: "Can my drivers use it?", a: "Yes. Add their phone numbers and they log in with a text code, no password. Drivers see the camera, their own uploads and their truck's documents. They never see your money. Driver logins are always free; you only pay per truck." },
+  { q: "Can my drivers use it?", a: "Yes. Add their email or phone number and they sign in with a one-time code, no password. Drivers see the camera, their own uploads and their truck's documents. They never see your money. Driver logins are always free; you only pay per truck." },
   { q: "Do I need to download an app?", a: "No app store. Open Haulkit in your phone's browser, tap “Add to Home Screen”, and it works like an app. Photos taken with no signal send themselves when you're back in range." },
   { q: "What languages does it speak?", a: "English, Punjabi and Hindi. Send a voice note or a text in any of them and the read-back comes in the same language. Your books stay in English for your accountant." },
 ];
@@ -176,14 +172,14 @@ export default function Landing() {
             tint="sky" n="02" kicker="For the owner. Every truck, one screen."
             title={<>Dashboard.<br /><span className="text-hivis">Every dollar,<br />every truck.</span></>}
             lede="Know where the money went, before month end."
-            body={<><B>Every receipt your drivers snap lands here the moment they tap Yes,</B> sorted by truck and category. See this month&apos;s spend, cost per kilometre, what&apos;s waiting for your OK, where the IFTA draft stands and every renewal coming up.</>}
+            body={<><B>Every receipt your drivers snap lands here the moment they tap Yes,</B> sorted by truck and category. See this month&apos;s spend, cost per kilometre, what our reviewer is checking, where the IFTA draft stands and every renewal coming up.</>}
             feature={{
               label: "Your drivers, your rules",
               title: "Drivers never see your money.",
               text: "They get the camera, their own uploads and their truck's papers. You get the whole picture, and an accountant-ready export any time.",
               link: { label: "How driver logins work", href: "#faq" },
             }}
-            cta={{ label: "Start your free month", href: "/login" }}
+            cta={{ label: "Start for $6", href: "/login" }}
             link={{ label: "See plans", href: "#pricing" }}
             note="Cost by truck · Cost per km · Approvals · IFTA · Renewals · CSV export"
           />
@@ -201,7 +197,7 @@ export default function Landing() {
               lede="Every km. Every litre. Every province."
               body={<><B>Kilometres come from your trip notes and voice messages, litres from your fuel receipts,</B> sorted by province all quarter long. Two weeks before the deadline you get a draft return with the net tax owing and any gaps flagged, checked by a person first.</>}
               steps={["Trips and fuel add up", "Draft 2 weeks early", "You approve it"]}
-              cta={{ label: "Start your free month", href: "/login" }}
+              cta={{ label: "Start for $6", href: "/login" }}
               link={{ label: "How the draft is checked", href: "#faq" }}
               note="You approve it and file in TRACS. Nothing goes to government without your OK."
             />
@@ -281,24 +277,8 @@ export default function Landing() {
       <section id="pricing" className="bg-night-2 py-28 lg:py-40">
         <div className="wrap">
           <Intro center kicker="Pricing" title={<>Simple pricing.<br /><span className="text-hivis">Per truck.</span></>}
-            lede="Every plan starts with a free month. No contract, no setup fee, cancel any time from your phone." />
-          <div className="mx-auto mt-16 grid max-w-4xl gap-5 lg:grid-cols-2">
-            {plans.map((p, i) => (
-              <Reveal key={p.name} delay={i * 120} className={`relative flex flex-col rounded-[2rem] p-8 sm:p-10 ${p.featured ? "glow-cobalt shadow-lift" : "border border-white/10 bg-night-3"}`}>
-                {p.featured && <span className="absolute -top-3.5 left-8 rounded-full bg-hivis px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-ink">Most popular</span>}
-                <p className="font-display text-3xl font-extrabold tracking-tight">{p.name}</p>
-                <p className="mt-2 min-h-[3rem] text-[15px] leading-snug text-white/65">{p.for}</p>
-                <p className="mt-8 flex items-baseline gap-1.5"><span className="display text-7xl">${p.price}</span><span className="text-white/50">/ truck / month</span></p>
-                <div className="my-8 h-px bg-white/10" />
-                <ul className="flex-1 space-y-3.5">
-                  {p.items.map((x) => (
-                    <li key={x} className="flex gap-3 text-[15px] text-white/85"><Icon.Check className={`mt-0.5 h-5 w-5 flex-none ${p.featured ? "text-hivis" : "text-cobalt-300"}`} />{x}</li>
-                  ))}
-                </ul>
-                <Link href="/login" className={`mt-12 py-4 text-base ${p.featured ? "btn-hivis" : "btn bg-white/10 text-white hover:bg-white/15"}`}>Start free month <span aria-hidden>↗</span></Link>
-              </Reveal>
-            ))}
-          </div>
+            lede="Start for $6 your first month. No contract, no setup fee, cancel any time from your phone." />
+          <Pricing />
           <Reveal><p className="mt-10 text-center text-sm text-white/45">Prices in Canadian dollars, plus GST. Driver logins are free. You pay per truck, not per person.</p></Reveal>
         </div>
       </section>
@@ -339,7 +319,7 @@ export default function Landing() {
           <Reveal delay={200}><p className="body-copy mx-auto mt-7 max-w-xl text-white/70">Set up from your phone in about five minutes. Add your trucks, snap your first receipt, and let Haulkit take it from there.</p></Reveal>
           <Reveal delay={300}>
             <div className="mt-10 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
-              <Link href="/login" className="btn-hivis px-8 py-4 text-lg">Start your free month <span aria-hidden>↗</span></Link>
+              <Link href="/login" className="btn-hivis px-8 py-4 text-lg">Start for $6 <span aria-hidden>↗</span></Link>
               <a href="#pricing" className="link-arrow text-lg text-white">Compare plans <span aria-hidden>↗</span></a>
             </div>
           </Reveal>
@@ -356,7 +336,7 @@ export default function Landing() {
           {[
             ["Product", [["Demo", "#demo"], ["Receipts", "#receipts"], ["IFTA", "#ifta"], ["Renewals", "#renewals"]]],
             ["Plans", [["Pricing", "#pricing"], ["Calculator", "#calculator"], ["FAQ", "#faq"]]],
-            ["Account", [["Sign in", "/login"], ["Start free", "/login"]]],
+            ["Account", [["Sign in", "/login"], ["Start free", "/login"], ["Privacy", "/privacy"]]],
           ].map(([h, links]) => (
             <div key={h as string}>
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-white/35">{h as string}</p>

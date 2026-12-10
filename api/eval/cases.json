@@ -1,0 +1,577 @@
+[
+ {
+  "id": "r01",
+  "type": "photo",
+  "file": "media/r01_clean.jpg",
+  "style": "clean",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": 601.66,
+   "gst": 28.65,
+   "province": "AB",
+   "litres": 412.38,
+   "date": "2026-11-03",
+   "vendor": "Northway Truck Stop"
+  }
+ },
+ {
+  "id": "r02",
+  "type": "photo",
+  "file": "media/r02_faded.jpg",
+  "style": "faded",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": 637.89,
+   "gst": 30.38,
+   "province": "AB",
+   "litres": 388.02,
+   "date": "2026-11-05",
+   "vendor": "Prairie Fuel Stop"
+  }
+ },
+ {
+  "id": "r03",
+  "type": "photo",
+  "file": "media/r03_clean.jpg",
+  "style": "clean",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": 637.89,
+   "gst": 30.38,
+   "province": "AB",
+   "litres": 388.02,
+   "date": "2026-11-05",
+   "vendor": "Prairie Fuel Stop"
+  }
+ },
+ {
+  "id": "r04",
+  "type": "photo",
+  "file": "media/r04_crumpled.jpg",
+  "style": "crumpled",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": 695.85,
+   "gst": 33.14,
+   "province": "SK",
+   "litres": 455.1,
+   "date": "2026-11-07",
+   "vendor": "Plainsview Travel Centre"
+  }
+ },
+ {
+  "id": "r05",
+  "type": "photo",
+  "file": "media/r05_clean.jpg",
+  "style": "clean",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": 695.85,
+   "gst": 33.14,
+   "province": "SK",
+   "litres": 455.1,
+   "date": "2026-11-07",
+   "vendor": "Plainsview Travel Centre"
+  }
+ },
+ {
+  "id": "r06",
+  "type": "photo",
+  "file": "media/r06_dim.jpg",
+  "style": "dim",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": 467.1,
+   "gst": 22.24,
+   "province": "MB",
+   "litres": 301.55,
+   "date": "2026-11-08",
+   "vendor": "Red River Cardlock"
+  }
+ },
+ {
+  "id": "r07",
+  "type": "photo",
+  "file": "media/r07_clean.jpg",
+  "style": "clean",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": 467.1,
+   "gst": 22.24,
+   "province": "MB",
+   "litres": 301.55,
+   "date": "2026-11-08",
+   "vendor": "Red River Cardlock"
+  }
+ },
+ {
+  "id": "r08",
+  "type": "photo",
+  "file": "media/r08_skewed.jpg",
+  "style": "skewed",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": 654.15,
+   "gst": 31.15,
+   "province": "BC",
+   "litres": 350.0,
+   "date": "2026-11-12",
+   "vendor": "Rogers Pass Fuels"
+  }
+ },
+ {
+  "id": "r09",
+  "type": "photo",
+  "file": "media/r09_clean.jpg",
+  "style": "clean",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": 654.15,
+   "gst": 31.15,
+   "province": "BC",
+   "litres": 350.0,
+   "date": "2026-11-12",
+   "vendor": "Rogers Pass Fuels"
+  }
+ },
+ {
+  "id": "r10",
+  "type": "photo",
+  "file": "media/r10_clean.jpg",
+  "style": "clean",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": 693.67,
+   "gst": 79.8,
+   "province": "ON",
+   "litres": 420.66,
+   "date": "2026-11-14",
+   "vendor": "Lakehead Diesel"
+  }
+ },
+ {
+  "id": "r11",
+  "type": "photo",
+  "file": "media/r11_faded.jpg",
+  "style": "faded",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": 287.48,
+   "gst": 13.69,
+   "province": "AB",
+   "litres": 198.4,
+   "date": "2026-11-20",
+   "vendor": "Westlock Co-op Cardlock"
+  }
+ },
+ {
+  "id": "r12",
+  "type": "photo",
+  "file": "media/r12_crumpled.jpg",
+  "style": "crumpled",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": 809.84,
+   "gst": 38.56,
+   "province": "SK",
+   "litres": 510.9,
+   "date": "2026-11-22",
+   "vendor": "Highway 1 Fuel & Food"
+  }
+ },
+ {
+  "id": "r13",
+  "type": "photo",
+  "file": "media/r13_dim.jpg",
+  "style": "dim",
+  "expect": {
+   "kind": "receipt",
+   "category": "repairs_maintenance",
+   "amount": 644.7,
+   "gst": 30.7,
+   "province": "AB",
+   "litres": null,
+   "date": "2026-11-04",
+   "vendor": "Strathcona Truck Repair"
+  }
+ },
+ {
+  "id": "r14",
+  "type": "photo",
+  "file": "media/r14_skewed.jpg",
+  "style": "skewed",
+  "expect": {
+   "kind": "receipt",
+   "category": "tires",
+   "amount": 2200.8,
+   "gst": 104.8,
+   "province": "AB",
+   "litres": null,
+   "date": "2026-11-09",
+   "vendor": "Yellowhead Tire Ltd"
+  }
+ },
+ {
+  "id": "r15",
+  "type": "photo",
+  "file": "media/r15_clean.jpg",
+  "style": "clean",
+  "expect": {
+   "kind": "receipt",
+   "category": "repairs_maintenance",
+   "amount": 340.08,
+   "gst": 15.32,
+   "province": "SK",
+   "litres": null,
+   "date": "2026-11-11",
+   "vendor": "Regina Fleet Parts"
+  }
+ },
+ {
+  "id": "r16",
+  "type": "photo",
+  "file": "media/r16_faded.jpg",
+  "style": "faded",
+  "expect": {
+   "kind": "receipt",
+   "category": "repairs_maintenance",
+   "amount": 95.2,
+   "gst": 4.25,
+   "province": "BC",
+   "litres": null,
+   "date": "2026-11-13",
+   "vendor": "Kamloops Truck Wash"
+  }
+ },
+ {
+  "id": "r17",
+  "type": "photo",
+  "file": "media/r17_crumpled.jpg",
+  "style": "crumpled",
+  "expect": {
+   "kind": "receipt",
+   "category": "meals",
+   "amount": 23.57,
+   "gst": 1.12,
+   "province": "AB",
+   "litres": null,
+   "date": "2026-11-15",
+   "vendor": "Gateway Family Restaurant"
+  }
+ },
+ {
+  "id": "r18",
+  "type": "photo",
+  "file": "media/r18_dim.jpg",
+  "style": "dim",
+  "expect": {
+   "kind": "receipt",
+   "category": "lodging",
+   "amount": 133.28,
+   "gst": 5.95,
+   "province": "MB",
+   "litres": null,
+   "date": "2026-11-16",
+   "vendor": "Trans-Canada Motor Inn"
+  }
+ },
+ {
+  "id": "r19",
+  "type": "photo",
+  "file": "media/r19_skewed.jpg",
+  "style": "skewed",
+  "expect": {
+   "kind": "receipt",
+   "category": "repairs_maintenance",
+   "amount": 325.44,
+   "gst": 37.44,
+   "province": "ON",
+   "litres": null,
+   "date": "2026-11-18",
+   "vendor": "Kenora Truck & Trailer"
+  }
+ },
+ {
+  "id": "r20",
+  "type": "photo",
+  "file": "media/r20_clean.jpg",
+  "style": "clean",
+  "expect": {
+   "kind": "receipt",
+   "category": "def",
+   "amount": 78.72,
+   "gst": 3.75,
+   "province": "AB",
+   "litres": null,
+   "date": "2026-11-19",
+   "vendor": "Nisku DEF Supply"
+  }
+ },
+ {
+  "id": "r21",
+  "type": "photo",
+  "file": "media/r21_faded.jpg",
+  "style": "faded",
+  "expect": {
+   "kind": "receipt",
+   "category": "parking",
+   "amount": 52.5,
+   "gst": 2.5,
+   "province": "AB",
+   "litres": null,
+   "date": "2026-11-21",
+   "vendor": "Leduc Truck Parking"
+  }
+ },
+ {
+  "id": "r22",
+  "type": "photo",
+  "file": "media/r22_crumpled.jpg",
+  "style": "crumpled",
+  "expect": {
+   "kind": "receipt",
+   "category": "tolls_scales",
+   "amount": 15.54,
+   "gst": 0.7,
+   "province": "SK",
+   "litres": null,
+   "date": "2026-11-23",
+   "vendor": "Swift Current Scale"
+  }
+ },
+ {
+  "id": "r23",
+  "type": "photo",
+  "file": "media/r23_clean.jpg",
+  "style": "clean",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": null,
+   "gst": null,
+   "province": "MT",
+   "litres": 456.1,
+   "date": "2026-11-25",
+   "vendor": "Big Sky Truck Plaza",
+   "note": "US slip in gallons and USD: litres should be converted; amount is USD, so it should be flagged, not taken as CAD"
+  }
+ },
+ {
+  "id": "r24",
+  "type": "photo",
+  "file": "media/r24_crumpled.jpg",
+  "style": "crumpled",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": null,
+   "gst": null,
+   "province": "ND",
+   "litres": 371.9,
+   "date": "2026-11-26",
+   "vendor": "Dakota Fuel Center",
+   "note": "US slip in gallons and USD: litres should be converted; amount is USD, so it should be flagged, not taken as CAD"
+  }
+ },
+ {
+  "id": "t01",
+  "type": "text",
+  "lang": "en",
+  "text": "Paid 380 for 2 steer tires in Saskatoon today",
+  "expect": {
+   "kind": "receipt",
+   "category": "tires",
+   "amount": 380,
+   "province": "SK"
+  }
+ },
+ {
+  "id": "t02",
+  "type": "text",
+  "lang": "en",
+  "text": "Fuel at Nisku, 412 litres, 601.50 total",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": 601.5,
+   "province": "AB",
+   "litres": 412
+  }
+ },
+ {
+  "id": "t03",
+  "type": "text",
+  "lang": "hinglish",
+  "text": "bhai aaj Red Deer ch 85 dollar da khana khaya",
+  "expect": {
+   "kind": "receipt",
+   "category": "meals",
+   "amount": 85,
+   "province": "AB"
+  }
+ },
+ {
+  "id": "t04",
+  "type": "text",
+  "lang": "pa",
+  "text": "ਅੱਜ ਰੇਜਾਈਨਾ ਵਿੱਚ 220 ਡਾਲਰ ਦੀ ਰਿਪੇਅਰ ਕਰਵਾਈ",
+  "expect": {
+   "kind": "receipt",
+   "category": "repairs_maintenance",
+   "amount": 220,
+   "province": "SK"
+  }
+ },
+ {
+  "id": "t05",
+  "type": "text",
+  "lang": "pa",
+  "text": "ਕੈਲਗਰੀ ਵਿੱਚ ਡੀਜ਼ਲ ਪਵਾਇਆ, 350 ਲੀਟਰ, 512 ਡਾਲਰ",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": 512,
+   "province": "AB",
+   "litres": 350
+  }
+ },
+ {
+  "id": "t06",
+  "type": "text",
+  "lang": "hi",
+  "text": "विनिपेग में होटल का 129 डॉलर दिया",
+  "expect": {
+   "kind": "receipt",
+   "category": "lodging",
+   "amount": 129,
+   "province": "MB"
+  }
+ },
+ {
+  "id": "t07",
+  "type": "text",
+  "lang": "hi",
+  "text": "आज केनोरा में 18 डॉलर पार्किंग",
+  "expect": {
+   "kind": "receipt",
+   "category": "parking",
+   "amount": 18,
+   "province": "ON"
+  }
+ },
+ {
+  "id": "t08",
+  "type": "text",
+  "lang": "en",
+  "text": "Edmonton to Regina and back, 1,560 km",
+  "expect": {
+   "kind": "trip",
+   "total_km": 1560,
+   "provinces": [
+    "AB",
+    "SK"
+   ]
+  }
+ },
+ {
+  "id": "t09",
+  "type": "text",
+  "lang": "pa",
+  "text": "ਐਡਮਿੰਟਨ ਤੋਂ ਵੈਨਕੂਵਰ, 1160 ਕਿਲੋਮੀਟਰ",
+  "expect": {
+   "kind": "trip",
+   "total_km": 1160,
+   "provinces": [
+    "AB",
+    "BC"
+   ]
+  }
+ },
+ {
+  "id": "t10",
+  "type": "text",
+  "lang": "hinglish",
+  "text": "Calgary to Winnipeg gaya 1330 km",
+  "expect": {
+   "kind": "trip",
+   "total_km": 1330,
+   "provinces": [
+    "AB",
+    "SK",
+    "MB"
+   ]
+  }
+ },
+ {
+  "id": "t11",
+  "type": "text",
+  "lang": "en",
+  "text": "send my cab card",
+  "expect": {
+   "kind": "question"
+  }
+ },
+ {
+  "id": "t12",
+  "type": "text",
+  "lang": "pa",
+  "text": "ਮੇਰਾ ਇੰਸ਼ੋਰੈਂਸ ਕਾਰਡ ਭੇਜੋ",
+  "expect": {
+   "kind": "question"
+  }
+ },
+ {
+  "id": "v01",
+  "type": "voice",
+  "lang": "en",
+  "file": "media/v01_en.m4a",
+  "spoken": "Paid 145 dollars for a tire repair in Brandon",
+  "expect": {
+   "kind": "receipt",
+   "category": "tires",
+   "amount": 145,
+   "province": "MB"
+  }
+ },
+ {
+  "id": "v02",
+  "type": "voice",
+  "lang": "hi",
+  "file": "media/v02_hi.m4a",
+  "spoken": "रेड डियर में डीज़ल डलवाया, चार सौ लीटर, पाँच सौ अस्सी डॉलर",
+  "expect": {
+   "kind": "receipt",
+   "category": "fuel",
+   "amount": 580,
+   "province": "AB",
+   "litres": 400
+  }
+ },
+ {
+  "id": "v03",
+  "type": "voice",
+  "lang": "hi",
+  "file": "media/v03_hi.m4a",
+  "spoken": "एडमंटन से सस्काटून गया, पाँच सौ बीस किलोमीटर",
+  "expect": {
+   "kind": "trip",
+   "total_km": 520,
+   "provinces": [
+    "AB",
+    "SK"
+   ]
+  }
+ }
+]

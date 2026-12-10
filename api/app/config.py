@@ -45,6 +45,16 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""  # read here only to check prod config; the SDK reads ANTHROPIC_API_KEY itself
     openai_api_key: str = ""  # Whisper transcription
 
+    # Email login codes and reminders. Gmail: smtp.gmail.com, port 587, the Gmail address, and an
+    # app password (Google account > Security > App passwords), never the normal password.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    email_from: str = ""  # defaults to smtp_user
+    email_from_name: str = "Haulkit"
+
+    # SMS login codes and reminders (optional while email is on)
     twilio_account_sid: str = ""
     twilio_auth_token: str = ""
     twilio_from_number: str = ""
@@ -91,8 +101,10 @@ class Settings(BaseSettings):
             problems.append("MOCK_AI must be false")
         if not self.anthropic_api_key:
             problems.append("ANTHROPIC_API_KEY is required (receipt reading)")
-        if not (self.twilio_account_sid and self.twilio_auth_token and self.twilio_from_number):
-            problems.append("TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_FROM_NUMBER are required (login codes go by SMS)")
+        has_sms = bool(self.twilio_account_sid and self.twilio_auth_token and self.twilio_from_number)
+        has_email = bool(self.smtp_host and self.smtp_user and self.smtp_password)
+        if not (has_sms or has_email):
+            problems.append("Login codes need email (SMTP_HOST, SMTP_USER, SMTP_PASSWORD) or SMS (TWILIO_*)")
         if any(o.startswith("http://") for o in self.origins):
             problems.append("WEB_ORIGIN must use https")
         if problems:

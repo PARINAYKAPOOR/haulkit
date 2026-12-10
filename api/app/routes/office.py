@@ -6,11 +6,14 @@ from collections import defaultdict
 import datetime as dt
 from datetime import date, datetime, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException
+import json
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, selectinload
 
+from .. import eld_import
 from ..agents import ifta
 from ..auth import company_user, owner_user
 from ..db import get_db
@@ -52,8 +55,9 @@ def dashboard(user: User = Depends(owner_user), db: Session = Depends(get_db)):
         .order_by(Reminder.due_date)
         .all()
     )
+    # Owners no longer approve: this counts what is with our reviewer (drafts are still with the driver).
     pending = db.query(Expense).filter(
-        Expense.company_id == user.company_id, Expense.status.in_(["draft", "confirmed", "needs_review"])
+        Expense.company_id == user.company_id, Expense.status.in_(["confirmed", "needs_review"])
     ).count()
     return {
         "month": start.strftime("%Y-%m"),
@@ -105,6 +109,8 @@ def _own_expense(db, user, expense_id) -> Expense:
 @router.patch("/expenses/{expense_id}")
 def edit_expense(expense_id: str, body: ExpensePatch, user: User = Depends(owner_user), db: Session = Depends(get_db)):
     e = _own_expense(db, user, expense_id)
+    if e.status in ("approved", "rejected"):
+        raise HTTPException(409, "Our reviewer has already closed this one. Message us if it needs changing.")
     before = expense_out(e)
     fields = body.model_dump(exclude_unset=True)
     litres = fields.pop("litres", None)
@@ -117,21 +123,6 @@ def edit_expense(expense_id: str, body: ExpensePatch, user: User = Depends(owner
     elif e.fuel:
         e.fuel.truck_id, e.fuel.date, e.fuel.jurisdiction = e.truck_id, e.date, e.province
     audit(db, actor=user, action="edit", entity=f"expense:{e.id}", company_id=e.company_id, before=before, after=expense_out(e))
-    db.commit()
-    return expense_out(e)
-
-
-@router.post("/expenses/{expense_id}/{action}")
-def act_expense(expense_id: str, action: str, user: User = Depends(owner_user), db: Session = Depends(get_db)):
-    if action not in ("approve", "reject"):
-        raise HTTPException(404)
-    e = _own_expense(db, user, expense_id)
-    if action == "approve" and e.status == "needs_review":
-        raise HTTPException(409, "Our team is still checking this one")
-    e.status = "approved" if action == "approve" else "rejected"
-    if e.status == "rejected" and e.fuel:
-        db.delete(e.fuel)
-    audit(db, actor=user, action=action, entity=f"expense:{e.id}", company_id=e.company_id)
     db.commit()
     return expense_out(e)
 
@@ -212,6 +203,56 @@ def add_trip(body: TripIn, user: User = Depends(owner_user), db: Session = Depen
     db.add(t)
     db.commit()
     return trip_out(t)
+
+
+@router.post("/trips/import")
+async def import_trips(
+    file: UploadFile = File(...),
+    mapping: str | None = Form(None),
+    fallback_date: dt.date | None = Form(None),
+    commit: bool = Form(False),
+    user: User = Depends(owner_user),
+    db: Session = Depends(get_db),
+):
+    """Preview (commit=false) or save (commit=true) an ELD IFTA mileage report."""
+    data = await file.read(5_000_001)
+    if len(data) > 5_000_000:
+        raise HTTPException(413, "That file is over 5 MB. Export one quarter at a time.")
+    trucks = {t.unit_no: t.id for t in db.query(Truck).filter(Truck.company_id == user.company_id)}
+    try:
+        m = json.loads(mapping) if mapping else None
+        preview = eld_import.parse(data, m, trucks, fallback_date)
+    except (eld_import.ImportError_, json.JSONDecodeError, TypeError) as e:
+        raise HTTPException(400, str(e) or "Couldn't read that file")
+    source = f"eld:{preview['file_hash']}"
+    already = db.query(Trip.id).filter(Trip.company_id == user.company_id, Trip.source == source).first()
+    preview["already_imported"] = bool(already)
+    if not commit:
+        return preview
+    if already:
+        raise HTTPException(409, "This file was already imported. Undo the earlier import first if you want to redo it.")
+    name = (file.filename or "ELD report")[:80]
+    for t in preview["trips"]:
+        db.add(Trip(company_id=user.company_id, truck_id=t["truck_id"], date=date.fromisoformat(t["date"]),
+                    route_text=f"ELD mileage ({name})" + (f", unit {t['unit']}" if t["unit"] and not t["truck_id"] else ""),
+                    status="confirmed", source=source,
+                    legs=[TripJurisdictionKm(jurisdiction=l["jurisdiction"], km=l["km"]) for l in t["legs"]]))
+    audit(db, actor=user, action="eld_import", entity=source, company_id=user.company_id,
+          after={"file": name, "trips": len(preview["trips"]), "km": preview["total_km"]})
+    db.commit()
+    return {**preview, "imported": len(preview["trips"]), "source": source}
+
+
+@router.delete("/trips/import/{source}")
+def undo_import(source: str, user: User = Depends(owner_user), db: Session = Depends(get_db)):
+    trips = db.query(Trip).filter(Trip.company_id == user.company_id, Trip.source == source).all()
+    if not trips or not source.startswith("eld:"):
+        raise HTTPException(404, "Import not found")
+    for t in trips:
+        db.delete(t)
+    audit(db, actor=user, action="eld_import_undo", entity=source, company_id=user.company_id)
+    db.commit()
+    return {"removed": len(trips)}
 
 
 @router.get("/ifta/{year}/{quarter}")

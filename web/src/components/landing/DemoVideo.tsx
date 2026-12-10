@@ -196,7 +196,7 @@ const SCENES: Scene[] = [
                 {[
                   { l: "Spend this month", v: money(spend) },
                   { l: "Cost per km", v: `$${(spend / 9840).toFixed(2)}` },
-                  { l: "Needs your OK", v: approved ? "0" : "1", hot: !approved },
+                  { l: "Being checked", v: approved ? "0" : "1", hot: !approved },
                 ].map((k) => (
                   <div key={k.l} className="rounded-2xl bg-[#1C1F26] p-4">
                     <p className="text-[14px] text-white/50">{k.l}</p>
@@ -219,13 +219,12 @@ const SCENES: Scene[] = [
                   <div className="min-w-0"><p className="truncate font-semibold">Fuel · Husky · $412.60</p><p className="text-[13px] text-white/45">Truck 2 · just now</p></div>
                 </div>
                 <div className="flex items-center gap-3 rounded-2xl bg-white/[0.06] p-3.5" style={{ opacity: seg(p, 0.55, 0.65) }}>
-                  <div className="min-w-0 flex-1"><p className="truncate font-semibold">Tires · Kal Tire · $1,240</p><p className="text-[13px] text-white/45">Truck 1 · {approved ? "approved" : "needs your OK"}</p></div>
-                  <span className={`rounded-full px-4 py-2 text-[14px] font-bold ${approved ? "bg-white/10 text-white" : "bg-hivis text-ink"}`} style={{ transform: `scale(${p > 0.76 && p < 0.8 ? 0.9 : 1})` }}>{approved ? "✓ Done" : "Approve"}</span>
+                  <div className="min-w-0 flex-1"><p className="truncate font-semibold">Tires · Kal Tire · $1,240</p><p className="text-[13px] text-white/45">Truck 1 · {approved ? "checked by Haulkit" : "our reviewer is checking"}</p></div>
+                  <span className={`rounded-full px-4 py-2 text-[14px] font-bold ${approved ? "bg-white/10 text-white" : "bg-hivis text-ink"}`} style={{ transform: `scale(${p > 0.76 && p < 0.8 ? 0.9 : 1})` }}>{approved ? "✓ Approved" : "Checking"}</span>
                 </div>
               </div>
             </div>
           </div>
-          <Tap x={1150} y={598} show={p > 0.74 && p < 0.8} />
         </Bg>
       );
     },

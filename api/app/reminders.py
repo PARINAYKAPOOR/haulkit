@@ -8,7 +8,7 @@ from sqlalchemy import text
 
 from .db import IS_SQLITE, SessionLocal
 from .models import Reminder, User
-from .notify import send_sms
+from .notify import notify_user
 
 log = logging.getLogger("haulkit.reminders")
 REMINDER_LOCK = 72_001  # arbitrary app-wide advisory lock id
@@ -51,7 +51,7 @@ def run_reminders(today: date | None = None) -> int:
             owners = db.query(User).filter(User.company_id == r.company_id, User.role == "owner").all()
             for o in owners:
                 try:
-                    send_sms(o.phone, body)
+                    notify_user(o, f"Renewal: your {label} {when}", body)
                     sent += 1
                 except Exception:  # noqa: BLE001  one bad number must not stop the rest
                     log.exception("reminder SMS failed for reminder %s", r.id)

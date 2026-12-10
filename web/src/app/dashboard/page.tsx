@@ -46,7 +46,7 @@ export default function Overview() {
         {d.pending_approvals > 0 && (
           <Link href="/dashboard/expenses" className="btn-ghost text-sm">
             <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-cobalt-600 px-1.5 text-xs text-white">{d.pending_approvals}</span>
-            expenses to approve <Icon.Arrow className="h-4 w-4" />
+            receipts being checked <Icon.Arrow className="h-4 w-4" />
           </Link>
         )}
       </div>

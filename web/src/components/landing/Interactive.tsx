@@ -117,7 +117,7 @@ export function SavingsCalc() {
           {net > 0 ? (
             <p className="text-lg font-semibold">About <span className="font-display text-3xl font-extrabold">${nt.toLocaleString()}</span> a month ahead, before you count late penalties avoided.</p>
           ) : (
-            <p className="text-lg font-semibold">At these numbers the time saved about covers the cost. Try your first month free and see.</p>
+            <p className="text-lg font-semibold">At these numbers the time saved about covers the cost. Try your first month for $6 and see.</p>
           )}
         </div>
       </div>

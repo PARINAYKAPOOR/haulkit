@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui";
-import { api, type User } from "@/lib/api";
+import { api, fmtPhone, type User } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { LANGS } from "@/lib/i18n";
 
@@ -10,7 +10,7 @@ export default function Team() {
   const { me, refresh } = useSession();
   const [people, setPeople] = useState<User[]>([]);
   const [truck, setTruck] = useState({ unit_no: "", plate: "" });
-  const [driver, setDriver] = useState({ name: "", phone: "", truck_id: "", language: "pa" });
+  const [driver, setDriver] = useState({ name: "", contact: "", truck_id: "", language: "pa" });
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
@@ -35,9 +35,11 @@ export default function Team() {
     e.preventDefault();
     setErr("");
     try {
-      await api("/drivers", { method: "POST", json: { ...driver, truck_id: driver.truck_id || null } });
-      setMsg(`${driver.name} can now sign in with ${driver.phone}.`);
-      setDriver({ name: "", phone: "", truck_id: "", language: "pa" });
+      const { contact, ...rest } = driver;
+      const isEmail = contact.includes("@");
+      await api("/drivers", { method: "POST", json: { ...rest, truck_id: driver.truck_id || null, [isEmail ? "email" : "phone"]: contact.trim() } });
+      setMsg(`${driver.name} can now sign in with ${contact.trim()}. Haulkit sends them a code there, no password.`);
+      setDriver({ name: "", contact: "", truck_id: "", language: "pa" });
       load();
     } catch (x: any) {
       setErr(x.message);
@@ -78,8 +80,8 @@ export default function Team() {
             {people.map((p) => (
               <div key={p.id} className="flex items-center justify-between py-3">
                 <div>
-                  <p className="font-semibold">{p.name || p.phone}</p>
-                  <p className="text-sm text-ink-soft">{p.phone} · {truckName(p.default_truck_id)}</p>
+                  <p className="font-semibold">{p.name || p.email || fmtPhone(p.phone)}</p>
+                  <p className="text-sm text-ink-soft">{p.email || fmtPhone(p.phone)} · {truckName(p.default_truck_id)}</p>
                 </div>
                 <span className={`chip ${p.role === "owner" ? "bg-ink text-white" : "bg-cobalt-50 text-cobalt-700"}`}>{p.role}</span>
               </div>
@@ -87,7 +89,7 @@ export default function Team() {
           </div>
           <form onSubmit={addDriver} className="mt-4 grid grid-cols-2 gap-2">
             <input className="input" placeholder="Driver name" value={driver.name} onChange={(e) => setDriver({ ...driver, name: e.target.value })} required />
-            <input className="input" placeholder="Phone" inputMode="tel" value={driver.phone} onChange={(e) => setDriver({ ...driver, phone: e.target.value })} required />
+            <input className="input" placeholder="Driver's email (or phone)" autoComplete="off" value={driver.contact} onChange={(e) => setDriver({ ...driver, contact: e.target.value })} required />
             <select className="input" value={driver.truck_id} onChange={(e) => setDriver({ ...driver, truck_id: e.target.value })}>
               <option value="">Truck…</option>
               {me?.trucks.map((t) => <option key={t.id} value={t.id}>Truck {t.unit_no}</option>)}

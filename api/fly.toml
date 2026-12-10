@@ -1,0 +1,40 @@
+# Fly.io config for the Haulkit API. Deploy from the api/ folder:  fly deploy
+# App names are global on Fly: if "haulkit-api" is taken, change it here and in the web's NEXT_PUBLIC_API_URL.
+app = "haulkit-api"
+primary_region = "yyz"   # Toronto: keeps the API next to the Canadian database
+
+[build]
+  dockerfile = "Dockerfile"
+
+[deploy]
+  # Bring the database schema up to date once, before the new version takes traffic.
+  release_command = "python -m app.migrate"
+  strategy = "rolling"
+
+[env]
+  ENV = "prod"
+  STORAGE_BACKEND = "s3"
+  S3_REGION = "ca-central-1"
+  RUN_SCHEDULER = "true"
+  LOG_LEVEL = "INFO"
+  # Secrets (JWT_SECRET, DATABASE_URL, S3 keys, ANTHROPIC_API_KEY, TWILIO_*, WEB_ORIGIN, S3_BUCKET,
+  # S3_ENDPOINT_URL) are set with `fly secrets set`, never in this file.
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  # Uploads are read in the background and reminders run at 8am: keep one machine always on.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "20s"
+    interval = "30s"
+    timeout = "5s"
+    method = "GET"
+    path = "/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

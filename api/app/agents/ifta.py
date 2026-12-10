@@ -5,8 +5,8 @@ Math (from the plan):
   litres used in province  = km in province / fleet economy
   tax owed per province    = litres used x rate - tax paid at the pump there (litres bought x rate)
 
-RATES below are SAMPLE placeholders in CAD per litre. Load the official IFTA quarterly
-tax-rate table every quarter before relying on any number.
+Rates come from IFTA, Inc.'s official quarterly matrix (see app/ifta_rates.py). Without that
+quarter's table we show km and litres only and never a dollar amount.
 """
 
 from calendar import monthrange
@@ -15,13 +15,8 @@ from datetime import date
 
 from sqlalchemy.orm import Session
 
+from .. import ifta_rates
 from ..models import FuelPurchase, Message, Trip, TripJurisdictionKm
-
-SAMPLE_RATES_CAD_PER_L: dict[str, float] = {
-    "AB": 0.13, "BC": 0.2603, "SK": 0.15, "MB": 0.14, "ON": 0.143, "QC": 0.202,
-    "MT": 0.1934, "ND": 0.1513, "WA": 0.3878, "ID": 0.2047, "MN": 0.2045,
-}
-
 
 def quarter_range(year: int, q: int) -> tuple[date, date]:
     start_month = 3 * (q - 1) + 1
@@ -75,31 +70,45 @@ def build_draft(db: Session, company_id: str, year: int, q: int) -> dict:
         .filter(FuelPurchase.company_id == company_id, FuelPurchase.date >= start, FuelPurchase.date <= end)
         .all()
     )
+    table = ifta_rates.load(year, q)
 
-    km_by = defaultdict(float)
+    # km and fuel per jurisdiction, keeping dates so a mid-quarter rate change is applied correctly
+    km_by: dict[str, list[tuple[date, float]]] = defaultdict(list)
     for t in trips:
         for leg in t.legs:
-            km_by[leg.jurisdiction] += leg.km
-    litres_bought = defaultdict(float)
+            km_by[leg.jurisdiction].append((t.date, leg.km))
+    bought_by: dict[str, list[tuple[date, float]]] = defaultdict(list)
     for f in fuel:
-        litres_bought[f.jurisdiction or "??"] += f.litres or 0
+        bought_by[f.jurisdiction or "??"].append((f.date or start, f.litres or 0))
 
-    total_km = sum(km_by.values())
-    total_l = sum(litres_bought.values())
+    total_km = sum(km for v in km_by.values() for _, km in v)
+    total_l = sum(l for v in bought_by.values() for _, l in v)
     economy = total_km / total_l if total_l else 0
 
-    rows = []
-    for j in sorted(set(km_by) | set(litres_bought)):
-        rate = SAMPLE_RATES_CAD_PER_L.get(j)
-        used = km_by[j] / economy if economy else 0
-        owed = None if rate is None else round(used * rate - litres_bought[j] * rate, 2)
+    rows, missing = [], []
+    for j in sorted(set(km_by) | set(bought_by)):
+        km = sum(k for _, k in km_by[j])
+        used = km / economy if economy else 0
+        bought = sum(l for _, l in bought_by[j])
+        rate = net = None
+        if table and economy:
+            known = ifta_rates.rate_at(table, j, end) is not None
+            if known:
+                owed = sum(k / economy * (ifta_rates.rate_at(table, j, d) + ifta_rates.rate_at(table, j, d, "surcharge"))
+                           for d, k in km_by[j])
+                paid = sum(l * ifta_rates.rate_at(table, j, d) for d, l in bought_by[j])
+                net = round(owed - paid, 2)
+                rate = ifta_rates.rate_at(table, j, end)
+            else:
+                missing.append(j)
         rows.append({
             "jurisdiction": j,
-            "km": round(km_by[j], 1),
+            "km": round(km, 1),
             "litres_used": round(used, 1),
-            "litres_bought": round(litres_bought[j], 1),
+            "litres_bought": round(bought, 1),
             "rate": rate,
-            "net_tax": owed,
+            "rate_changed": bool(table and ifta_rates.changes_mid_quarter(table, j)),
+            "net_tax": net,
         })
 
     gaps = []
@@ -107,15 +116,28 @@ def build_draft(db: Session, company_id: str, year: int, q: int) -> dict:
         gaps.append("No trips logged this quarter. A return is still due even with no travel.")
     if trips and not fuel:
         gaps.append("Trips logged but no fuel slips: send your fuel receipts.")
-    if any(r["rate"] is None for r in rows):
-        gaps.append("Missing tax rate for some jurisdictions: load the quarterly IFTA rate table.")
+    if "??" in bought_by:
+        gaps.append("Some fuel slips have no province: fix them so the fuel is credited to the right place.")
+    if missing:
+        gaps.append(f"No IFTA rate for {', '.join(missing)}: check the jurisdiction code.")
     if economy and not (1.2 <= economy <= 4.5):
         gaps.append(f"Fuel economy {economy:.2f} km/L looks unusual: check for missing slips or trips.")
+    eld_trucks = {t.truck_id for t in trips if t.source}
+    mixed = {t.truck_id for t in trips if not t.source and t.truck_id in eld_trucks}
+    if mixed:
+        gaps.append("Some trucks have both ELD mileage and hand-logged trips this quarter: "
+                    "check they don't count the same km twice.")
     for t in trips:
         if t.status in ("draft", "needs_review"):
             gaps.append(f"Trip on {t.date} not confirmed yet.")
             break
 
+    if table:
+        note = (f"Official IFTA {q}Q{year} diesel rates (CAD per litre, surcharges included), "
+                f"downloaded {table['retrieved']}. Rates that changed mid-quarter are applied by date.")
+    else:
+        note = (f"Preview: IFTA hasn't published the {q}Q{year} tax rates yet, so this shows km and litres only. "
+                "Tax amounts appear once the rates are loaded.")
     return {
         "year": year,
         "quarter": q,
@@ -125,7 +147,8 @@ def build_draft(db: Session, company_id: str, year: int, q: int) -> dict:
         "total_litres": round(total_l, 1),
         "km_per_litre": round(economy, 3),
         "rows": rows,
-        "net_tax_total": round(sum(r["net_tax"] or 0 for r in rows), 2),
+        "rates_loaded": bool(table),
+        "net_tax_total": round(sum(r["net_tax"] or 0 for r in rows), 2) if table and economy else None,
         "gaps": gaps,
-        "rates_note": "Sample rates. Load the official IFTA quarterly rate table before filing.",
+        "rates_note": note,
     }

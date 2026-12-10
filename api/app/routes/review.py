@@ -32,9 +32,17 @@ def queue(user: User = Depends(staff_user), db: Session = Depends(get_db)):
             d = db.query(Document).filter(Document.message_id == m.id).one_or_none()
             out["document"] = document_out(d) if d else None
         items.append(out)
+    # Receipts the driver already said Yes to: a quick final check, then approve (in bulk if they look right).
+    ready = []
+    for e in (db.query(Expense).filter(Expense.status == "confirmed")
+              .order_by(Expense.company_id, Expense.date).limit(500)):
+        out = expense_out(e)
+        out["company_name"] = names.get(e.company_id)
+        ready.append(out)
     ifta_rows = db.query(IftaQuarter).filter(IftaQuarter.status == "in_review").all()
     return {
         "items": items,
+        "ready": ready,
         "ifta": [{"id": q.id, "company_id": q.company_id, "company_name": names.get(q.company_id), "year": q.year,
                   "quarter": q.quarter, "totals": q.totals_json} for q in ifta_rows],
     }
@@ -55,6 +63,14 @@ def resolve(message_id: str, body: ResolveIn, user: User = Depends(staff_user), 
     if not m:
         raise HTTPException(404)
     f = body.fields
+    # AI could not read it (no key, unclear audio): the reviewer listened/looked and typed it in as a receipt.
+    if m.kind not in ("receipt", "trip", "document") and body.action == "approve" and f.get("amount") not in (None, ""):
+        m.kind = "receipt"
+        if not f.get("date"):
+            f["date"] = (m.created_at.date() if m.created_at else date.today()).isoformat()  # day the driver sent it
+        db.add(Expense(company_id=m.company_id, truck_id=m.truck_id, message_id=m.id, amount=float(f["amount"]),
+                       date=_d(f["date"]), category=f.get("category") or "other", status="needs_review"))
+        db.flush()
     if m.kind == "receipt":
         e = db.query(Expense).filter(Expense.message_id == m.id).one()
         before = expense_out(e)
@@ -62,7 +78,7 @@ def resolve(message_id: str, body: ResolveIn, user: User = Depends(staff_user), 
             for k in ("vendor", "category", "amount", "gst", "province"):
                 if k in f:
                     setattr(e, k, f[k])
-            if "date" in f:
+            if f.get("date"):  # date is required; a cleared field keeps what was there
                 e.date = _d(f["date"])
             if e.category == "fuel" and f.get("litres"):
                 fp = e.fuel or FuelPurchase(company_id=e.company_id, expense_id=e.id)
@@ -70,7 +86,7 @@ def resolve(message_id: str, body: ResolveIn, user: User = Depends(staff_user), 
                 db.add(fp)
             if e.fuel:
                 e.fuel.date, e.fuel.jurisdiction, e.fuel.truck_id, e.fuel.station = e.date, e.province, e.truck_id, e.vendor
-            e.status, e.reviewed_by = "confirmed", user.id
+            e.status, e.reviewed_by = "approved", user.id
         else:
             e.status = "rejected"
             if e.fuel:
@@ -102,6 +118,35 @@ def resolve(message_id: str, body: ResolveIn, user: User = Depends(staff_user), 
     audit(db, actor=user, action=f"review_{body.action}", entity=f"message:{m.id}", company_id=m.company_id)
     db.commit()
     return message_out(m)
+
+
+class BulkIn(BaseModel):
+    ids: list[str]
+
+
+@router.post("/expenses/approve")
+def approve_expenses(body: BulkIn, user: User = Depends(staff_user), db: Session = Depends(get_db)):
+    """Approve driver-confirmed receipts. Flagged ones must go through the full check above."""
+    done = 0
+    for e in db.query(Expense).filter(Expense.id.in_(body.ids), Expense.status == "confirmed"):
+        e.status, e.reviewed_by = "approved", user.id
+        audit(db, actor=user, action="review_approve", entity=f"expense:{e.id}", company_id=e.company_id)
+        done += 1
+    db.commit()
+    return {"approved": done}
+
+
+@router.post("/expenses/{expense_id}/reject")
+def reject_expense(expense_id: str, user: User = Depends(staff_user), db: Session = Depends(get_db)):
+    e = db.get(Expense, expense_id)
+    if not e:
+        raise HTTPException(404)
+    e.status = "rejected"
+    if e.fuel:
+        db.delete(e.fuel)
+    audit(db, actor=user, action="review_reject", entity=f"expense:{e.id}", company_id=e.company_id)
+    db.commit()
+    return expense_out(e)
 
 
 @router.post("/ifta/{quarter_id}")
