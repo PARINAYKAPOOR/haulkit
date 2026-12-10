@@ -1,0 +1,18 @@
+# Fly.io config for the Haulkit web app. Deploy from the web/ folder:  fly deploy
+# App names are global on Fly: if "haulkit-web" is taken, change it here and in the API's WEB_ORIGIN.
+app = "haulkit-web"
+primary_region = "sjc"   # San Jose, next to the API
+
+[build]
+  dockerfile = "Dockerfile"
+
+[build.args]
+  # Where the pages call the API. Change it if the API app has a different name.
+  NEXT_PUBLIC_API_URL = "https://haulkit-api.fly.dev"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"   # the site sleeps when idle and wakes in a second or two
+  auto_start_machines = true
+  min_machines_running = 1

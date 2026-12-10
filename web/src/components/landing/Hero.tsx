@@ -72,7 +72,7 @@ export default function Hero() {
             </div>
           </Reveal>
           <Reveal delay={550}>
-            <p className="mt-7 text-sm text-white/55">First month $6 · No contract · Your data stays in Canada</p>
+            <p className="mt-7 text-sm text-white/55">First month $6 · No contract · Private and encrypted</p>
             <div className="mt-8 flex flex-wrap gap-2">
               {["ਪੰਜਾਬੀ", "हिन्दी", "English"].map((l) => (
                 <span key={l} className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-sm font-semibold text-white/80 backdrop-blur">{l}</span>

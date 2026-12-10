@@ -18,7 +18,7 @@ import Pricing from "@/components/landing/Pricing";
  */
 
 const faqs = [
-  { q: "Is my data safe?", a: "Your documents are stored in Canada, encrypted, and only reachable through short-lived private links. Each company's data is walled off from every other company, and every staff action is logged. We never let AI providers train on your data." },
+  { q: "Is my data safe?", a: "Your documents are stored encrypted on secure servers in the United States, and only reachable through short-lived private links. Each company's data is walled off from every other company, and every staff action is logged. We never let AI providers train on your data." },
   { q: "Do you file my IFTA for me?", a: "We prepare everything: the draft return, the numbers by province and the gaps to fix. You approve it and file in TRACS, or hand it to your accountant. Nothing goes to government without your OK." },
   { q: "What if a receipt is read wrong?", a: "Every receipt is read back to you and you tap Yes or Fix. Anything unclear, over $1,000, from a new vendor, or a possible duplicate goes to a real person on our team before it's saved. Every IFTA draft is checked by a person too." },
   { q: "Can my drivers use it?", a: "Yes. Add their email or phone number and they sign in with a one-time code, no password. Drivers see the camera, their own uploads and their truck's documents. They never see your money. Driver logins are always free; you only pay per truck." },

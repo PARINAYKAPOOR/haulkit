@@ -99,7 +99,7 @@ export default function Setup() {
           </div>
           {err && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{err}</p>}
           <button className="btn-primary mt-6 w-full py-4 text-base" disabled={busy}>{busy ? <Spinner /> : "Finish setup"}</button>
-          <p className="mt-4 text-center text-xs text-ink-faint">By continuing you agree to the Terms and Privacy Policy. Your data is stored in Canada.</p>
+          <p className="mt-4 text-center text-xs text-ink-faint">By continuing you agree to the Terms and Privacy Policy. Your data is stored securely and never sold.</p>
         </form>
       </div>
     </main>

@@ -161,7 +161,7 @@ export default function Login() {
           {err && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{err}</p>}
 
           <p className="mt-8 text-[13px] leading-relaxed text-white/45">
-            Your receipts and papers are stored in Canada. AI reads them and a Haulkit reviewer checks them. We never sell your data.{" "}
+            Your receipts and papers are stored securely. AI reads them and a Haulkit reviewer checks them. We never sell your data.{" "}
             <Link href="/privacy" className="font-semibold text-white/70 underline underline-offset-2 hover:text-white">Privacy</Link>
           </p>
 
