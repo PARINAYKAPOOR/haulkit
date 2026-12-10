@@ -145,7 +145,6 @@ function DetailSheet({ m, lang, truck, onClose }: { m: Message; lang: Lang; truc
               <div key={k + i} className="flex justify-between gap-4 py-3 text-[15px]"><dt className="text-white/50">{k}</dt><dd className="text-right font-semibold">{v}</dd></div>
             ))}
           </dl>
-          {m.status === "needs_review" && <p className="mt-3 rounded-xl bg-orange-500/15 px-3.5 py-2.5 text-sm font-medium text-orange-200">{t(lang, "personCheck")}</p>}
           <button onClick={onClose} className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-white py-3.5 font-bold text-[#0F1115]"><Icon.Check className="h-5 w-5" /> OK</button>
         </div>
       </div>

@@ -43,12 +43,6 @@ export default function Overview() {
             {firstName ? <>{lang === "pa" ? "Sat sri akal" : lang === "hi" ? "Namaste" : "Welcome back"}, <span className="mark">{firstName}.</span></> : "Overview"}
           </h1>
         </div>
-        {d.pending_approvals > 0 && (
-          <Link href="/dashboard/expenses" className="btn-ghost text-sm">
-            <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-cobalt-600 px-1.5 text-xs text-white">{d.pending_approvals}</span>
-            receipts being checked <Icon.Arrow className="h-4 w-4" />
-          </Link>
-        )}
       </div>
 
       {/* KPI row */}

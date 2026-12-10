@@ -3,7 +3,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Icon, Spinner, StatusChip, fmtDate, money } from "@/components/ui";
+import { Icon, Spinner, fmtDate, money } from "@/components/ui";
 import { api, download, fileUrl, type Expense, type Truck } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { CATEGORY_LABEL } from "@/lib/i18n";
@@ -17,18 +17,8 @@ const CAT_COLOR: Record<string, string> = {
   truck_payment: "#94A3B8", phone: "#A3A3A3", parking: "#FB923C", other: "#6B7280",
 };
 
-/** Owners don't approve: Haulkit's reviewer checks every receipt in the evening. */
-type Tab = "all" | "draft" | "checking" | "approved" | "rejected";
-const TABS: { k: Tab; label: string }[] = [
-  { k: "all", label: "All" },
-  { k: "draft", label: "Driver to confirm" },
-  { k: "checking", label: "Being checked" },
-  { k: "approved", label: "Approved" },
-  { k: "rejected", label: "Rejected" },
-];
-const inTab = (status: string, k: Tab) => k === "all" || (k === "checking" ? status === "confirmed" || status === "needs_review" : status === k);
-const OWNER_STATUS: Record<string, string> = { draft: "Driver to confirm", confirmed: "Being checked", needs_review: "Being checked", approved: "Approved", rejected: "Rejected" };
-const ownerStatusKey = (s: string) => (s === "needs_review" ? "confirmed" : s);
+/** Every receipt counts as soon as it arrives. Haulkit's reviewer checks them quietly in the background;
+ *  owners never see review states, and anything the reviewer throws out simply drops off the list. */
 
 const shiftMonth = (m: string, d: number) => {
   const [y, mo] = m.split("-").map(Number);
@@ -51,7 +41,6 @@ function Expenses() {
   const thisMonth = new Date().toISOString().slice(0, 7);
   const [month, setMonth] = useState(thisMonth);
   const [truck, setTruck] = useState(params.get("truck") || "");
-  const [tab, setTab] = useState<Tab>("all");
   const [rows, setRows] = useState<Expense[] | null>(null);
   const [open, setOpen] = useState<Expense | null>(null);
   const [err, setErr] = useState("");
@@ -75,10 +64,11 @@ function Expenses() {
   const live = useMemo(() => (rows ?? []).filter((r) => r.status !== "rejected"), [rows]);
   const total = live.reduce((a, r) => a + r.amount, 0);
   const gst = live.reduce((a, r) => a + (r.gst || 0), 0);
-  const count = (k: Tab) => rows?.filter((r) => inTab(r.status, k)).length ?? 0;
-  const checking = count("checking");
-  const approved = count("approved");
-  const shown = (rows ?? []).filter((r) => inTab(r.status, tab));
+  const fuel = live.filter((r) => r.category === "fuel");
+  const fuelTotal = fuel.reduce((a, r) => a + r.amount, 0);
+  const litres = fuel.reduce((a, r) => a + (r.litres || 0), 0);
+  const truckCount = new Set(live.map((r) => r.truck_id).filter(Boolean)).size;
+  const shown = live;
 
   const split = useMemo(() => {
     const m = new Map<string, number>();
@@ -93,7 +83,7 @@ function Expenses() {
         <div>
           <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-hivis">Receipts</p>
           <h1 className="mt-1 font-display text-[2.6rem] font-extrabold leading-none tracking-[-0.05em] sm:text-[3.2rem]">Expenses</h1>
-          <p className="mt-2 max-w-lg text-[16px] text-white/55">Every receipt your drivers sent, read and sorted by truck. <span className="text-white">We check every one for you each evening.</span></p>
+          <p className="mt-2 max-w-lg text-[16px] text-white/55">Every receipt your drivers sent, read and sorted by truck.</p>
         </div>
         <button className="flex items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 text-sm font-bold text-white/85 transition hover:bg-white/10" onClick={() => download(`/reports/accountant.csv?month=${month}`, `haulkit-${month}.csv`)}>
           <Icon.Doc className="h-4 w-4" /> Accountant CSV
@@ -120,12 +110,12 @@ function Expenses() {
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="col-span-2 rounded-[1.5rem] bg-[#1947df] bg-[radial-gradient(ellipse_at_90%_10%,rgba(120,160,255,0.55),transparent_60%)] p-5 lg:col-span-1">
           <p className="text-xs font-bold uppercase tracking-wider text-white/70">Spent</p>
-          <p className="mt-2 font-display text-[2.3rem] font-extrabold leading-none tabular-nums tracking-tight">{money(total)}</p>
+          <p className="mt-2 font-display text-[clamp(1.5rem,2.4vw,2.3rem)] font-extrabold leading-none tabular-nums tracking-tight">{money(total)}</p>
           <p className="mt-2 text-sm text-white/70">{live.length} receipts</p>
         </div>
         <Kpi label="GST to claim back" value={money(gst)} sub="Input tax credits" />
-        <Kpi label="Being checked" value={String(checking)} sub={checking ? `From ${monthName(month)} · checked tonight` : `Nothing waiting from ${monthName(month)}`} />
-        <Kpi label="Approved" value={String(approved)} sub="Checked and in your books" />
+        <Kpi label="Fuel" value={money(fuelTotal)} sub={litres ? `${Math.round(litres).toLocaleString()} litres` : `${fuel.length} fill-ups`} />
+        <Kpi label="Receipts" value={String(live.length)} sub={`${truckCount} ${truckCount === 1 ? "truck" : "trucks"} · ${monthName(month)}`} />
       </div>
 
       {/* Category split */}
@@ -151,15 +141,7 @@ function Expenses() {
         </div>
       )}
 
-      {/* Status tabs */}
-      <div className="mt-8 flex gap-1 overflow-x-auto border-b border-white/[0.08]">
-        {TABS.map((x) => (
-          <button key={x.k} onClick={() => setTab(x.k)} className={`-mb-px flex flex-none items-center gap-2 border-b-2 px-3 pb-3 pt-1 text-sm font-bold transition ${tab === x.k ? "border-hivis text-white" : "border-transparent text-white/45 hover:text-white/80"}`}>
-            {x.label}
-            <span className={`rounded-full px-1.5 text-xs tabular-nums ${tab === x.k ? "bg-hivis text-[#0F1115]" : "bg-white/[0.08] text-white/50"}`}>{count(x.k)}</span>
-          </button>
-        ))}
-      </div>
+      <p className="mt-8 border-b border-white/[0.08] pb-3 text-sm font-bold text-white">All receipts <span className="ml-1 rounded-full bg-white/[0.08] px-1.5 text-xs tabular-nums text-white/50">{live.length}</span></p>
       {err && <p className="mt-4 rounded-xl bg-red-500/15 px-4 py-3 text-sm font-medium text-red-200">{err}</p>}
 
       {/* Rows */}
@@ -184,7 +166,7 @@ function Kpi({ label, value, sub, accent, children }: { label: string; value: st
   return (
     <div className={`rounded-[1.5rem] border p-5 ${accent ? "border-hivis/40 bg-hivis/[0.06]" : "border-white/[0.07] bg-white/[0.03]"}`}>
       <p className="text-xs font-bold uppercase tracking-wider text-white/45">{label}</p>
-      <p className="mt-2 font-display text-[2rem] font-extrabold leading-none tabular-nums tracking-tight">{value}</p>
+      <p className="mt-2 font-display text-[clamp(1.35rem,2vw,2rem)] font-extrabold leading-none tabular-nums tracking-tight">{value}</p>
       <p className="mt-2 text-sm text-white/45">{sub}</p>
       {children}
     </div>
@@ -215,13 +197,8 @@ function Row({ r, truck, onOpen }: { r: Expense; truck: string; onOpen: () => vo
           </span>
         </div>
         <p className="mt-0.5 truncate text-sm text-white/45">{[fmtDate(r.date), truck, r.province, r.litres ? `${r.litres} L` : null].filter(Boolean).join(" · ")}</p>
-        {r.status === "needs_review" && r.review_reason && <p className="mt-1 truncate text-xs font-medium text-orange-300">{r.review_reason}</p>}
       </div>
-      <div className="hidden sm:block"><StatusChip status={ownerStatusKey(r.status)} label={OWNER_STATUS[r.status]} /></div>
       <p className={`w-24 flex-none text-right font-bold tabular-nums ${rejected ? "line-through" : ""}`}>{money(r.amount)}</p>
-      <div className="hidden w-8 flex-none justify-end md:flex">
-        {r.status === "approved" && <Icon.Check className="h-5 w-5 text-emerald-400" />}
-      </div>
     </div>
   );
 }
@@ -244,8 +221,7 @@ function Drawer({ e, trucks, truck, onClose, onSaved }: { e: Expense; trucks: Tr
   const set = (k: keyof typeof f) => (ev: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: ev.target.value });
   const dirty = JSON.stringify(f) !== JSON.stringify(fromExpense(e));
   const photo = e.media_url && e.media_mime?.startsWith("image/") ? fileUrl(e.media_url) : null;
-  const done = e.status === "approved" || e.status === "rejected";
-  const lock = done ? { disabled: true } : {};
+  const lock = e.status === "rejected" ? { disabled: true } : {};
 
   async function save() {
     setBusy(true);
@@ -273,7 +249,6 @@ function Drawer({ e, trucks, truck, onClose, onSaved }: { e: Expense; trucks: Tr
             <p className="text-sm text-white/45">{truck} · {SOURCE_LABEL[e.source || "manual"] || "From driver"}</p>
           </div>
           <div className="flex flex-none items-center gap-3">
-            <StatusChip status={ownerStatusKey(e.status)} label={OWNER_STATUS[e.status]} />
             <button aria-label="Close" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] text-xl leading-none text-white/70 hover:bg-white/10">×</button>
           </div>
         </div>
@@ -287,11 +262,6 @@ function Drawer({ e, trucks, truck, onClose, onSaved }: { e: Expense; trucks: Tr
             <div className="flex h-24 items-center justify-center gap-2 rounded-2xl border border-dashed border-white/10 text-sm text-white/40"><Icon.Receipt className="h-5 w-5" /> No photo for this one</div>
           )}
 
-          <div className={`mt-4 rounded-xl px-4 py-3 text-sm ${e.status === "approved" ? "bg-emerald-500/10 text-emerald-100" : e.status === "rejected" ? "bg-red-500/10 text-red-100" : "bg-white/[0.05] text-white/75"}`}>
-            <p className="font-bold">{e.status === "approved" ? "Checked and approved by Haulkit" : e.status === "rejected" ? "Rejected by our reviewer" : e.status === "draft" ? "Waiting for the driver to tap Yes" : "Our reviewer checks this tonight"}</p>
-            {e.status === "needs_review" && e.review_reason && <p className="mt-0.5 text-white/55">Flagged: {e.review_reason}</p>}
-            {!done && <p className="mt-0.5 text-white/50">Something wrong? Fix it below and we will check your change.</p>}
-          </div>
 
           <p className="mt-5 font-display text-[2.6rem] font-extrabold leading-none tabular-nums tracking-tight">{money(Number(f.amount) || 0)}</p>
           {e.confidence != null && <p className="mt-1.5 text-sm text-white/40">Read with {Math.round(e.confidence * 100)}% confidence</p>}

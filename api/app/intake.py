@@ -21,6 +21,15 @@ ALLOWED = {
 }
 
 
+# Fixed extensions: the server's own MIME table (Linux) doesn't know .webm, and Whisper needs the right one.
+EXT = {
+    "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/heic": ".heic",
+    "application/pdf": ".pdf",
+    "audio/webm": ".webm", "audio/ogg": ".ogg", "audio/mpeg": ".mp3", "audio/mp4": ".m4a",
+    "audio/wav": ".wav", "audio/x-m4a": ".m4a", "audio/aac": ".aac",
+}
+
+
 def _sniff_ok(data: bytes, mime: str) -> bool:
     """Cheap magic-byte check so a renamed file can't pose as an image/PDF."""
     if mime == "image/jpeg":
@@ -69,7 +78,7 @@ def new_item(
             raise HTTPException(413, f"File over {settings.max_upload_mb} MB")
         if not _sniff_ok(data, mime):
             raise HTTPException(415, "File contents do not match its type")
-        ext = mimetypes.guess_extension(mime) or ".bin"
+        ext = EXT.get(mime) or mimetypes.guess_extension(mime) or ".bin"
         rel = Path(user.company_id) / f"{uuid.uuid4().hex}{ext}"
         storage.put(rel.as_posix(), data, mime)
         msg.type = ALLOWED[mime]

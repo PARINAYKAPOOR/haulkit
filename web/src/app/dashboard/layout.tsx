@@ -42,7 +42,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           ))}
         </nav>
         <div className="mt-auto space-y-2">
-          <Link href="/app" className="btn-primary w-full"><Icon.Camera className="h-5 w-5" /> Snap receipt</Link>
+          <Link href="/app" className="btn-primary w-full"><Icon.Upload className="h-5 w-5" /> Upload receipt</Link>
           <button onClick={signOut} className="w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-white/50 hover:bg-white/10 hover:text-white">Sign out</button>
         </div>
       </aside>

@@ -76,7 +76,8 @@ def dashboard(user: User = Depends(owner_user), db: Session = Depends(get_db)):
 @router.get("/expenses")
 def list_expenses(month: str | None = None, truck_id: str | None = None, status: str | None = None,
                   user: User = Depends(owner_user), db: Session = Depends(get_db)):
-    q = db.query(Expense).filter(Expense.company_id == user.company_id)
+    # Receipts our reviewer threw out (duplicates, not a receipt) quietly drop off the owner's list.
+    q = db.query(Expense).filter(Expense.company_id == user.company_id, Expense.status != "rejected")
     if month:
         s, e = _month_range(month)
         q = q.filter(Expense.date >= s, Expense.date <= e)
@@ -109,8 +110,10 @@ def _own_expense(db, user, expense_id) -> Expense:
 @router.patch("/expenses/{expense_id}")
 def edit_expense(expense_id: str, body: ExpensePatch, user: User = Depends(owner_user), db: Session = Depends(get_db)):
     e = _own_expense(db, user, expense_id)
-    if e.status in ("approved", "rejected"):
-        raise HTTPException(409, "Our reviewer has already closed this one. Message us if it needs changing.")
+    if e.status == "rejected":
+        raise HTTPException(404, "Not found")
+    if e.status == "approved":
+        e.status = "confirmed"  # an owner's change goes back to our reviewer, quietly
     before = expense_out(e)
     fields = body.model_dump(exclude_unset=True)
     litres = fields.pop("litres", None)

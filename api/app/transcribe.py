@@ -7,7 +7,7 @@ from .llm import AINotConfigured, mock_enabled
 log = logging.getLogger("haulkit.transcribe")
 
 
-def transcribe(data: bytes, filename: str) -> str:
+def transcribe(data: bytes, filename: str, mime: str | None = None) -> str:
     if mock_enabled():
         return "Paid 380 for tires in Saskatoon"
     if not settings.openai_api_key:
@@ -17,5 +17,9 @@ def transcribe(data: bytes, filename: str) -> str:
 
     client = OpenAI(api_key=settings.openai_api_key)
     name = filename.rsplit("/", 1)[-1] or "voice.webm"
+    if mime and (name.endswith(".bin") or "." not in name):
+        # Older uploads were saved as .bin; Whisper decides the format from the name.
+        from .intake import EXT
+        name = name.rsplit(".", 1)[0] + EXT.get(mime.split(";")[0], ".webm")
     result = client.audio.transcriptions.create(model="whisper-1", file=(name, data))
     return result.text

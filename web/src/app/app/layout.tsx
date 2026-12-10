@@ -31,8 +31,8 @@ export default function DriverLayout({ children }: { children: React.ReactNode }
     <div className="theme-dark min-h-[100dvh]">
       <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col">
         <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-[#0f1115]/85 px-4 pb-3 pt-4 backdrop-blur-md">
-          <Logo light />
-          <div className="flex items-center gap-2">
+          <div className="shrink-0 whitespace-nowrap"><Logo light /></div>
+          <div className="flex min-w-0 items-center gap-2">
             <label className="relative">
               <span className="sr-only">Language</span>
               <select
@@ -52,7 +52,7 @@ export default function DriverLayout({ children }: { children: React.ReactNode }
                 </button>
               </>
             ) : (
-              <button onClick={signOut} className="flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-sm font-semibold text-white/85 hover:bg-white/10">
+              <button onClick={signOut} className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 px-3 py-1.5 text-sm font-semibold text-white/85 hover:bg-white/10">
                 <Icon.Logout className="h-4 w-4" />{t(lang, "logout")}
               </button>
             )}

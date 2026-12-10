@@ -353,7 +353,6 @@ function ResultCard({ msg, lang, truckName, preview, onYes, onFix, onDone }: {
   msg: Message; lang: Lang; truckName?: string; preview: string | null; onYes: () => void; onFix: () => void; onDone: () => void;
 }) {
   const r = msg.result;
-  const review = msg.status === "needs_review";
   const photo = preview || (msg.media_url && msg.media_mime?.startsWith("image/") ? fileUrl(msg.media_url) : null);
 
   if (msg.kind === "question") {
@@ -442,7 +441,6 @@ function ResultCard({ msg, lang, truckName, preview, onYes, onFix, onDone }: {
         {(msg.kind === "unknown" || !r || (!rc && !r.trip)) && <p className="pt-2 text-lg font-bold">{t(lang, "savedReview")}</p>}
 
         {r?.confirm_text && <p className="mt-4 text-lg font-semibold leading-snug">{r.confirm_text}</p>}
-        {review && <p className="mt-3 rounded-xl bg-orange-50 px-3.5 py-2.5 text-sm font-medium text-orange-800">{t(lang, "personCheck")}</p>}
         <div className="mt-5 grid grid-cols-2 gap-3">
           <button onClick={onYes} className="btn-hivis py-4 text-lg"><Icon.Check /> {t(lang, "yes")}</button>
           <button onClick={onFix} className="btn border border-white/15 bg-white/[0.06] py-4 text-lg text-white">{t(lang, "fix")}</button>

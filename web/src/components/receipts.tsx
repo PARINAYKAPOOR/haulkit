@@ -29,7 +29,7 @@ export function summarize(m: Message, lang: Lang) {
 
 /** Status words from the driver's point of view (the owner sees "Awaiting driver" for the same state). */
 export const DRIVER_STATUS: Record<string, string> = {
-  needs_confirm: "Tap Yes", confirmed: "Saved", needs_review: "Being checked", queued: "Sending", processing: "Reading", failed: "Didn't go through",
+  needs_confirm: "Tap Yes", confirmed: "Saved", needs_review: "Saved", queued: "Sending", processing: "Reading", failed: "Didn't go through",
 };
 
 export const msgDate =(m: Message) => new Date(m.created_at.endsWith("Z") ? m.created_at : m.created_at + "Z");

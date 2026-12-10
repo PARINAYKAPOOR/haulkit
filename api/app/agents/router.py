@@ -32,7 +32,7 @@ def process_message(message_id: str) -> None:
         media: bytes | None = None
         mime = msg.media_mime
         if msg.type == "audio" and msg.media_path and not msg.transcript:
-            msg.transcript = transcribe(storage.get(msg.media_path), msg.media_path)
+            msg.transcript = transcribe(storage.get(msg.media_path), msg.media_path, msg.media_mime)
             db.commit()
         elif msg.media_path and msg.type in ("image", "doc"):
             media = storage.get(msg.media_path)
