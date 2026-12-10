@@ -61,6 +61,9 @@ export const Icon = {
   Upload: ({ className = "h-6 w-6" }: IconProps) => (
     <svg viewBox="0 0 24 24" className={`${base} ${className}`} {...sw}><path d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" /></svg>
   ),
+  Logout: ({ className = "h-5 w-5" }: IconProps) => (
+    <svg viewBox="0 0 24 24" className={`${base} ${className}`} {...sw}><path d="M15 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3M10 8l-4 4 4 4M6 12h10" /></svg>
+  ),
   Check: ({ className = "h-6 w-6" }: IconProps) => (
     <svg viewBox="0 0 24 24" className={`${base} ${className}`} {...sw}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
   ),

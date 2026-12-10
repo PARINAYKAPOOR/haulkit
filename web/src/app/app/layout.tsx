@@ -22,7 +22,7 @@ export default function DriverLayout({ children }: { children: React.ReactNode }
     return <div className="theme-dark flex min-h-screen items-center justify-center text-hivis"><Spinner className="h-8 w-8" /></div>;
 
   const tabs = [
-    { href: "/app", label: t(lang, "capture"), icon: Icon.Camera },
+    { href: "/app", label: t(lang, "capture"), icon: Icon.Upload },
     { href: "/app/history", label: t(lang, "receipts"), icon: Icon.Receipt },
     { href: "/app/documents", label: t(lang, "papers"), icon: Icon.Doc },
   ];
@@ -45,9 +45,16 @@ export default function DriverLayout({ children }: { children: React.ReactNode }
               <svg viewBox="0 0 24 24" className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 fill-none stroke-white/60" strokeWidth="2.5"><path d="M6 9l6 6 6-6" /></svg>
             </label>
             {me.user.role === "owner" ? (
-              <Link href="/dashboard" className="rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-ink">{t(lang, "openDashboard")}</Link>
+              <>
+                <Link href="/dashboard" className="rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-ink">{t(lang, "openDashboard")}</Link>
+                <button onClick={signOut} aria-label={t(lang, "logout")} title={t(lang, "logout")} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white/80 hover:bg-white/10">
+                  <Icon.Logout className="h-[18px] w-[18px]" />
+                </button>
+              </>
             ) : (
-              <button onClick={signOut} className="rounded-full px-2 py-1.5 text-sm font-semibold text-white/55">{t(lang, "logout")}</button>
+              <button onClick={signOut} className="flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-sm font-semibold text-white/85 hover:bg-white/10">
+                <Icon.Logout className="h-4 w-4" />{t(lang, "logout")}
+              </button>
             )}
           </div>
         </header>

@@ -10,6 +10,7 @@ import { useSession } from "@/lib/session";
 import { CATEGORY_LABEL, DOC_LABEL, t } from "@/lib/i18n";
 import { compressImage } from "@/lib/image";
 import { pendingCount, queueUpload } from "@/lib/offlineQueue";
+import { takePendingFile } from "@/lib/handoff";
 
 type Phase = "idle" | "sending" | "reading" | "result" | "done" | "offline" | "error";
 
@@ -22,6 +23,7 @@ export default function Capture() {
   const [preview, setPreview] = useState<string | null>(null); // local photo shown while it's being read
   const [sentText, setSentText] = useState<string | null>(null);
   const [err, setErr] = useState("");
+  const [waitingFile, setWaitingFile] = useState<File | null>(null); // picked before choosing a truck
   const [typing, setTyping] = useState(false);
   const [text, setText] = useState("");
   const [fixing, setFixing] = useState(false);
@@ -98,11 +100,34 @@ export default function Capture() {
   async function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     e.target.value = "";
-    if (!f) return;
+    if (f) sendFile(f);
+  }
+
+  async function sendFile(f: File) {
+    if (trucks.length > 1 && !truckId) {
+      setWaitingFile(f); // sent as soon as a truck is picked
+      setErr(t(lang, "whichTruck"));
+      return;
+    }
     const blob = f.type === "application/pdf" ? f : await compressImage(f);
     if (f.type.startsWith("image/")) setPreview(URL.createObjectURL(blob));
     send(blob, blob === f ? f.name : "photo.jpg");
   }
+
+  // A file picked on the Papers page, or one waiting for a truck to be chosen.
+  useEffect(() => {
+    const f = takePendingFile();
+    if (f) sendFile(f);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (waitingFile && truckId) {
+      const f = waitingFile;
+      setWaitingFile(null);
+      sendFile(f);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [truckId, waitingFile]);
 
   async function toggleRecord() {
     if (recording) {
@@ -203,17 +228,18 @@ export default function Capture() {
       {/* ── Snap card: idle → reading → result → saved ── */}
       <div className="relative mt-4 overflow-hidden rounded-[2rem] border border-white/10 bg-[#15171c]">
         {(phase === "idle" || phase === "error") && (
-          <button
-            onClick={() => camRef.current?.click()}
-            aria-label={t(lang, "snap")}
-            className="viewfinder relative flex h-[min(340px,36svh)] min-h-[240px] w-full flex-col items-center justify-center bg-[radial-gradient(ellipse_at_50%_40%,rgba(45,99,255,0.22),transparent_65%)] transition active:scale-[0.99]"
-          >
-            <span className="relative flex h-24 w-24 items-center justify-center rounded-full bg-hivis text-ink shadow-[0_0_0_10px_rgba(239,227,58,0.12)]">
-              <Icon.Camera className="h-11 w-11" />
-            </span>
-            <span className="mt-6 font-display text-[1.7rem] font-extrabold tracking-tight">{t(lang, "snap")}</span>
-            <span className="mt-1 text-sm text-white/55">{t(lang, "snapHint")}</span>
-          </button>
+          <div className="relative flex h-[min(340px,36svh)] min-h-[240px] w-full flex-col justify-center bg-[radial-gradient(ellipse_at_50%_30%,rgba(45,99,255,0.22),transparent_65%)] px-5">
+            <p className="text-center font-display text-[1.7rem] font-extrabold tracking-tight">{t(lang, "snap")}</p>
+            <p className="mt-1 text-center text-sm text-white/55">{t(lang, "snapHint")}</p>
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <button onClick={() => camRef.current?.click()} className="flex flex-col items-center gap-2 rounded-2xl bg-hivis px-3 py-5 font-bold text-[#0B0D17] transition active:scale-[0.98]">
+                <Icon.Camera className="h-9 w-9" />{t(lang, "takePhoto")}
+              </button>
+              <button onClick={() => fileRef.current?.click()} className="flex flex-col items-center gap-2 rounded-2xl border border-white/15 bg-white/[0.06] px-3 py-5 font-bold text-white transition active:scale-[0.98]">
+                <Icon.Upload className="h-9 w-9" />{t(lang, "fromPhone")}
+              </button>
+            </div>
+          </div>
         )}
 
         {busy && (
@@ -280,10 +306,9 @@ export default function Capture() {
       {(phase === "idle" || phase === "error") && (
         <>
           <p className="mt-6 text-xs font-bold uppercase tracking-wider text-white/40">{t(lang, "orSend")}</p>
-          <div className="mt-2.5 grid grid-cols-3 gap-2.5">
+          <div className="mt-2.5 grid grid-cols-2 gap-2.5">
             <SendTile active={recording} live onClick={toggleRecord} icon={Icon.Mic} label={recording ? t(lang, "send") : t(lang, "voice")} />
             <SendTile active={typing} onClick={() => setTyping((v) => !v)} icon={Icon.Keyboard} label={t(lang, "type")} />
-            <SendTile onClick={() => fileRef.current?.click()} icon={Icon.Upload} label={t(lang, "upload")} />
           </div>
           {recording && <p className="mt-3 text-center text-sm font-semibold text-red-300">● {t(lang, "recording")}</p>}
           {typing && (
